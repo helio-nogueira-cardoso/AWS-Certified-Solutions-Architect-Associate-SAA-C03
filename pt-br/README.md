@@ -4,11 +4,17 @@ Guia de estudo para a **AWS Certified Solutions Architect - Associate**, em port
 
 Não é uma tradução literal: a teoria foi reescrita de forma mais curta e conferida na documentação da AWS em 30/12/2026. Cada módulo termina com a lista do que mudou em relação ao original.
 
-## Por onde começar
+## Para quem é
 
-1. Leia o [plano de 10 semanas](PLANO.md).
-2. Veja os [vídeos e cursos de cada semana](VIDEOS.md), em português e em inglês.
-3. Siga os módulos nesta ordem:
+Para quem vai fazer a prova SAA-C03 e prefere estudar em português. Não é preciso ter certificação anterior. É tudo gratuito, exceto a prova e os cursos completos da Coursera, que são opcionais.
+
+## Como usar
+
+**Só pelo navegador:** leia o [plano de 10 semanas](PLANO.md), abra o módulo da semana, veja um [vídeo de cada tema](VIDEOS.md) e responda às questões. A resposta fica escondida até você clicar.
+
+**Pelo terminal:** o comando `saa` faz o mesmo e ainda guarda seu progresso, traz os erros de volta e aplica dois simulados. Veja [como instalar](#estudar-pelo-terminal).
+
+O plano supõe de 6 a 8 horas por semana. Com menos tempo, estique as semanas e mantenha a ordem dos módulos:
 
 | Semana | Módulo | Questões | Em inglês |
 |---|---|---|---|
@@ -27,11 +33,13 @@ Não é uma tradução literal: a teoria foi reescrita de forma mais curta e con
 | 9 | [13 Custos](13-Cost-Optimization/README.md) | [16](13-Cost-Optimization/PRACTICE-QUESTIONS.md) | [13](../13-Cost-Optimization/README.md) |
 | 10 | [14 Prática](14-Practice/README.md) | [12](14-Practice/PRACTICE-QUESTIONS.md) | [14](../14-Practice/README.md) |
 
-São 298 questões do guia original. **65 ficam fora destas páginas**, guardadas para o primeiro simulado. O segundo simulado tem 65 questões novas, escritas para este fork e distribuídas pelos pesos oficiais: 30% segurança, 26% resiliência, 24% desempenho e 20% custos.
+São 298 questões do guia original. **65 ficam fora destas páginas**, guardadas para o primeiro simulado. O segundo simulado tem 65 questões novas, originais deste guia e distribuídas pelos pesos oficiais: 30% segurança, 26% resiliência, 24% desempenho e 20% custos.
 
 ## Estudar pelo terminal
 
-O comando `saa` mostra o próximo passo, abre a teoria, faz as questões, traz os erros de volta em 1, 7 e 21 dias e aplica o simulado. Ele precisa de Python 3 e, para a leitura formatada, do [glow](https://github.com/charmbracelet/glow).
+Precisa de Python 3.8 ou mais novo, sem instalar pacotes. O [glow](https://github.com/charmbracelet/glow) é opcional e deixa a leitura formatada.
+
+**Linux e macOS**
 
 ```bash
 git clone https://github.com/helio-nogueira-cardoso/AWS-Certified-Solutions-Architect-Associate-SAA-C03.git
@@ -40,6 +48,10 @@ mkdir -p ~/.local/bin
 ln -s "$PWD/pt-br/saa" ~/.local/bin/saa
 saa
 ```
+
+Se aparecer "command not found", a pasta `~/.local/bin` não está no seu PATH. Rode `./pt-br/saa` de dentro do repositório, ou acrescente a pasta ao PATH.
+
+**Windows:** o caminho mais seguro é o WSL, com os passos acima. No PowerShell, use `python pt-br\saa` dentro da pasta do repositório; essa forma ainda não foi testada.
 
 | Comando | O que faz |
 |---|---|
@@ -52,7 +64,9 @@ saa
 | `saa revisar` | Cartões "se o enunciado diz, pense em" |
 | `saa simulado` | 65 questões em 130 minutos; `saa simulado 2` abre o segundo |
 
-O progresso e as anotações ficam em `~/.local/share/saa-c03`, fora do repositório.
+O progresso e as anotações ficam em `~/.local/share/saa-c03`, fora do repositório. Nada é enviado para a internet. Para recomeçar do zero, apague essa pasta. Para guardar em outro lugar, defina a variável `SAA_DADOS`.
+
+Para atualizar o guia, rode `git pull`. Seu progresso continua.
 
 ## Gabaritos corrigidos
 
@@ -64,6 +78,12 @@ Quatro respostas do original divergem da documentação da AWS e foram trocadas 
 | 03-17 | C | B |
 | 11-20 | B | D |
 | 14-11 | C | A |
+
+## Achou um erro?
+
+Abra um pull request com a correção e o link da documentação da AWS que a confirma. A AWS muda limites e serviços com frequência; a data da última conferência está no alto de cada módulo.
+
+As páginas de questões são geradas: edite `questoes/NN.json` e rode `python3 pt-br/gerar_questoes.py`.
 
 ## O que não foi traduzido
 

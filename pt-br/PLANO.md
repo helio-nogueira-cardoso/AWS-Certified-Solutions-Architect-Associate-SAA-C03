@@ -2,6 +2,8 @@
 
 Prova: 65 questões, 130 minutos, 720 de 1.000 para passar, US$ 150. Ritmo sugerido: 6 a 8 horas por semana. Sem data marcada: a semana 1 começa quando você começar.
 
+Os comandos `saa` são opcionais; veja [como instalar](README.md#estudar-pelo-terminal). Sem eles, siga as mesmas semanas pelas páginas de cada módulo.
+
 Antes da semana 1, faça `saa diagnostico`: 20 questões que mostram em quais módulos ir mais devagar.
 
 ## Como estudar cada módulo
@@ -106,4 +108,4 @@ Segurança é o domínio de maior peso: 30%.
 
 ## Créditos
 
-Plano feito para este fork, sobre o guia de ChathurangaVKD, licença MIT: https://github.com/ChathurangaVKD/AWS-Certified-Solutions-Architect-Associate-SAA-C03
+Plano baseado no guia de ChathurangaVKD, licença MIT: https://github.com/ChathurangaVKD/AWS-Certified-Solutions-Architect-Associate-SAA-C03

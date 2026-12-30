@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -I
+#!/usr/bin/env python3
 """Estudo guiado para a AWS SAA-C03.
 
   saa                  onde você está e o próximo passo
@@ -13,7 +13,7 @@
   saa plano            abre o plano; saa anotar [N] abre suas notas
 
 Sem N, vale o módulo atual. Numa questão: letra(s) + Enter, ? se não sabe, i troca o idioma, q sai e guarda."""
-import json, os, random, re, shutil, signal, sys, textwrap, time
+import json, os, random, re, shutil, signal, subprocess, sys, textwrap, time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -38,7 +38,7 @@ EN = False  # --en ou a tecla i na questão
 
 
 def carregar_estado():
-    e = json.loads(ESTADO.read_text()) if ESTADO.is_file() else {}
+    e = json.loads(ESTADO.read_text(encoding='utf-8')) if ESTADO.is_file() else {}
     for k, v in (('feitos', {}), ('respostas', {}), ('erros', {}), ('simulados', []), ('cartoes', {})):
         e.setdefault(k, v)
     return e
@@ -47,16 +47,16 @@ def carregar_estado():
 def salvar(e):
     DADOS.mkdir(parents=True, exist_ok=True)
     tmp = ESTADO.with_suffix('.tmp')
-    tmp.write_text(json.dumps(e, ensure_ascii=False, indent=1))
+    tmp.write_text(json.dumps(e, ensure_ascii=False, indent=1), encoding='utf-8')
     os.replace(tmp, ESTADO)
 
 
 def banco():
-    s = (GUIA / 'simulator/questions.js').read_text()
+    s = (GUIA / 'simulator/questions.js').read_text(encoding='utf-8')
     qs = json.JSONDecoder().raw_decode(s[s.index('['):])[0]
     qs = {q['id']: q for q in qs}
     for f in sorted((PT / 'questoes').glob('*.json')):
-        for i, p in json.loads(f.read_text()).items():
+        for i, p in json.loads(f.read_text(encoding='utf-8')).items():
             qs[i]['answer'] = p.get('answer', qs[i]['answer'])
             qs[i]['explanation'] = p.get('explanation_en', qs[i]['explanation'])
             qs[i]['pt'] = {'q': p['q'], 'options': p['options'], 'explanation': '\n'.join('• ' + w for w in p['why'])}
@@ -64,7 +64,7 @@ def banco():
 
 
 def simulado2():
-    qs = {q['id']: q for q in json.loads((PT / 'simulado-2.json').read_text())}
+    qs = {q['id']: q for q in json.loads((PT / 'simulado-2.json').read_text(encoding='utf-8'))}
     for q in qs.values():
         q['explanation'] = '\n'.join('• ' + w for w in q['why'])
     return qs
@@ -174,7 +174,7 @@ def cartoes(mods):
     """As tabelas "Se o enunciado diz | Pense em" dos módulos viram frente e verso."""
     c = {}
     for m in mods:
-        s = (PT / pasta(m).name / 'README.md').read_text()
+        s = (PT / pasta(m).name / 'README.md').read_text(encoding='utf-8')
         if '## Resumo para a prova' not in s:
             continue
         linhas = [l for l in s.split('## Resumo para a prova')[1].split('\n## ')[0].splitlines() if l.startswith('|')][2:]
@@ -361,18 +361,27 @@ def para_tela(md, larg):
     return '\n'.join(sai) + '\n'
 
 
+def abrir(cmd):
+    if os.name == 'nt':  # no Windows o execvp devolve o terminal antes da hora
+        sys.exit(subprocess.call(cmd))
+    os.execvp(cmd[0], cmd)
+
+
 def ver(arq):
     larg = min(os.get_terminal_size().columns if sys.stdout.isatty() else 80, 100)
     d = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'saa'
     d.mkdir(parents=True, exist_ok=True)
     tela = d / ('%s-%d.md' % ('-'.join(arq.relative_to(GUIA).with_suffix('').parts), larg))
-    tela.write_text(para_tela(arq.read_text(), larg - 6))
+    tela.write_text(para_tela(arq.read_text(encoding='utf-8'), larg - 6), encoding='utf-8')
     if not sys.stdout.isatty():
-        print(tela.read_text())
+        print(tela.read_text(encoding='utf-8'))
         return sys.exit()
     if not shutil.which('glow'):  # sem o glow, abre o texto puro
-        os.execvp('less', ['less', str(tela)])
-    os.execvp('glow', ['glow', '-p', '-w', str(larg - 4), str(tela)])
+        if shutil.which('less'):
+            abrir(['less', str(tela)])
+        print(tela.read_text(encoding='utf-8'))
+        sys.exit()
+    abrir(['glow', '-p', '-w', str(larg - 4), str(tela)])
 
 
 def main():
@@ -395,7 +404,7 @@ def main():
     elif cmd == 'plano':
         ver(PT / 'PLANO.md')
     elif cmd == 'videos':
-        s = (PT / 'VIDEOS.md').read_text().split('\n## ')
+        s = (PT / 'VIDEOS.md').read_text(encoding='utf-8').split('\n## ')
         print(next(x for x in s if x.startswith('Semana %d:' % SEMANA[n])).strip())
         print('\nCursos completos e Coursera: pt-br/VIDEOS.md')
     elif cmd == 'ler':
@@ -436,13 +445,15 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         f = d / ('%02d.md' % n)
         if not f.exists():
-            f.write_text('# %02d · %s\n\n## Em minhas palavras\n\n## Quando usar um e não o outro\n\n## Dúvidas\n' % (n, NOMES[n]))
-        ed = os.environ.get('EDITOR', 'nano').split()
-        os.execvp(ed[0], ed + [str(f)])
+            f.write_text('# %02d · %s\n\n## Em minhas palavras\n\n## Quando usar um e não o outro\n\n## Dúvidas\n' % (n, NOMES[n]), encoding='utf-8')
+        ed = os.environ.get('EDITOR') or ('notepad' if os.name == 'nt' else 'nano' if shutil.which('nano') else 'vi')
+        abrir(ed.split() + [str(f)])
     else:
         sys.exit(__doc__)
 
 
 if __name__ == '__main__':
-    signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # saa ... | head sem mensagem de erro
+    if hasattr(signal, 'SIGPIPE'):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # saa ... | head sem mensagem de erro
+    sys.stdout.reconfigure(encoding='utf-8')
     main()

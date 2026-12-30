@@ -7,8 +7,8 @@ from pathlib import Path
 
 PT = Path(__file__).resolve().parent
 for arq in sorted((PT / 'questoes').glob('*.json')):
-    qs = json.loads(arq.read_text())
-    orig = (PT.parent / 'simulator/questions.js').read_text()
+    qs = json.loads(arq.read_text(encoding='utf-8'))
+    orig = (PT.parent / 'simulator/questions.js').read_text(encoding='utf-8')
     orig = {q['id']: q for q in json.JSONDecoder().raw_decode(orig[orig.index('['):])[0]}
     pasta = next(PT.glob(arq.stem + '-*'))
     vis = {i: q for i, q in qs.items() if not q.get('simulado')}
@@ -21,5 +21,5 @@ for arq in sorted((PT / 'questoes').glob('*.json')):
         s += ['', '<details>', '<summary>Ver resposta</summary>', '',
               '**Resposta: %s**' % ', '.join(q.get('answer') or orig[i]['answer']), '']
         s += ['- ' + w for w in q['why']] + ['', '</details>', '']
-    (pasta / 'PRACTICE-QUESTIONS.md').write_text('\n'.join(s))
+    (pasta / 'PRACTICE-QUESTIONS.md').write_text('\n'.join(s), encoding='utf-8')
     print(pasta.name, len(vis))
