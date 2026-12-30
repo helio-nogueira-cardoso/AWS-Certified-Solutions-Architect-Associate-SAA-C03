@@ -51,7 +51,7 @@ saa
 
 Se aparecer "command not found", a pasta `~/.local/bin` não está no seu PATH. Rode `./pt-br/saa` de dentro do repositório, ou acrescente a pasta ao PATH.
 
-**Windows:** o caminho mais seguro é o WSL, com os passos acima. No PowerShell, use `python pt-br\saa` dentro da pasta do repositório; essa forma ainda não foi testada.
+**Windows:** o caminho mais seguro é o WSL, com os passos acima. No PowerShell, use `python pt-br\saa` dentro da pasta do repositório. Os testes automáticos rodam o comando também no Windows, mas ninguém o usou lá no dia a dia; se algo falhar, use o WSL ou o simulador do navegador.
 
 | Comando | O que faz |
 |---|---|
