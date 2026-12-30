@@ -7,7 +7,8 @@
   saa questoes [N]     questões do módulo, uma por vez, sem gabarito à vista
   saa erros            refaz os erros que venceram (1, 7 e 21 dias)
   saa feito [N]        conclui o módulo (saa desfazer N volta atrás)
-  saa simulado         prova de 65 questões reservadas, 130 minutos
+  saa revisar [N]      cartões "se o enunciado diz" dos módulos concluídos (ou do N)
+  saa simulado [2]     prova de 65 questões inéditas, 130 minutos; há dois simulados
   saa plano            abre o plano; saa anotar [N] abre suas notas
 
 Sem N, vale o módulo atual. Numa questão: letra(s) + Enter, ? se não sabe, i troca o idioma, q sai e guarda."""
@@ -26,13 +27,15 @@ NOMES = {1: 'Fundamentos', 2: 'IAM', 3: 'Computação', 4: 'Armazenamento', 5: '
          12: 'Padrões de arquitetura', 13: 'Custos', 14: 'Prática'}
 SEMANA = {1: 1, 2: 1, 6: 2, 3: 3, 4: 4, 5: 5, 8: 6, 7: 7, 9: 7, 12: 8, 10: 8, 11: 9, 13: 9, 14: 10}
 DIAS = [1, 7, 21]
+CARTOES_DIA = 20
+DOMINIOS = {1: 'Segurança (30%)', 2: 'Resiliência (26%)', 3: 'Desempenho (24%)', 4: 'Custos (20%)'}
 RESERVA = 65
 EN = False  # --en ou a tecla i na questão
 
 
 def carregar_estado():
     e = json.loads(ESTADO.read_text()) if ESTADO.is_file() else {}
-    for k, v in (('feitos', {}), ('respostas', {}), ('erros', {}), ('simulados', [])):
+    for k, v in (('feitos', {}), ('respostas', {}), ('erros', {}), ('simulados', []), ('cartoes', {})):
         e.setdefault(k, v)
     return e
 
@@ -53,6 +56,13 @@ def banco():
             qs[i]['answer'] = p.get('answer', qs[i]['answer'])
             qs[i]['explanation'] = p.get('explanation_en', qs[i]['explanation'])
             qs[i]['pt'] = {'q': p['q'], 'options': p['options'], 'explanation': '\n'.join('• ' + w for w in p['why'])}
+    return qs
+
+
+def simulado2():
+    qs = {q['id']: q for q in json.loads((PT / 'simulado-2.json').read_text())}
+    for q in qs.values():
+        q['explanation'] = '\n'.join('• ' + w for w in q['why'])
     return qs
 
 
@@ -156,6 +166,54 @@ def registrar(e, i, ok, chute=False):
     salvar(e)
 
 
+def cartoes(mods):
+    """As tabelas "Se o enunciado diz | Pense em" dos módulos viram frente e verso."""
+    c = {}
+    for m in mods:
+        s = (PT / pasta(m).name / 'README.md').read_text()
+        if '## Resumo para a prova' not in s:
+            continue
+        linhas = [l for l in s.split('## Resumo para a prova')[1].split('\n## ')[0].splitlines() if l.startswith('|')][2:]
+        for l in linhas:
+            frente, verso = [x.strip().replace('**', '').replace('`', '') for x in l.strip('|').split('|')]
+            c['%02d|%s' % (m, frente)] = (frente, verso)
+    return c
+
+
+def vencidos(e, c):
+    hoje = date.today().isoformat()
+    return [k for k in c if e['cartoes'].get(k, {'rever': hoje})['rever'] <= hoje]
+
+
+def revisar(e, c):
+    ids = vencidos(e, c)
+    random.shuffle(ids)
+    ids.sort(key=lambda k: k not in e['cartoes'])  # primeiro os que já estão em revisão
+    ids = ids[:CARTOES_DIA]
+    if not ids:
+        print('Nenhum cartão para hoje.' if c else 'Conclua um módulo (saa feito) ou diga qual: saa revisar 2.')
+        return
+    ac = 0
+    for n, k in enumerate(ids, 1):
+        print('\n' + cor('2', '%d de %d · módulo %s' % (n, len(ids), k[:2])))
+        bloco('Se o enunciado diz: ' + c[k][0])
+        try:
+            if input('\nPense e aperte Enter (q sai) ').strip().lower() == 'q':
+                break
+            bloco(cor('1;32', c[k][1]))
+            ok = input('\nEnter se sabia · n se não: ').strip().lower() != 'n'
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        p = min(e['cartoes'].get(k, {'passo': -1})['passo'] + 1, len(DIAS) - 1) if ok else 0
+        e['cartoes'][k] = {'passo': p, 'rever': (date.today() + timedelta(days=DIAS[p])).isoformat()}
+        salvar(e)
+        ac += ok
+    else:
+        n += 1
+    print('\nCartões: %d de %d. O que fez está guardado.' % (ac, n - 1))
+
+
 def treinar(e, qs, ids, titulo):
     if not ids:
         print('Nada para fazer em %s agora.' % titulo)
@@ -183,8 +241,8 @@ def treinar(e, qs, ids, titulo):
     print('\n%s: %d de %d (%d%%)' % (titulo, ac, len(ids), 100 * ac // len(ids)))
 
 
-def simulado(e, qs, res):
-    if e['simulados']:
+def simulado(e, qs, res, num=1):
+    if any(s.get('num', 1) == num for s in e['simulados']):
         print('Atenção: você já viu estas 65 questões; a nota agora vale menos.')
     ids = sorted(res)
     random.shuffle(ids)
@@ -203,14 +261,14 @@ def simulado(e, qs, res):
     por = {}
     for i in ids:
         ok = certa(qs[i], resp.get(i, '')) if resp.get(i) else False
-        por.setdefault(mod(qs[i]), []).append(ok)
+        por.setdefault(qs[i]['dominio'] if num == 2 else mod(qs[i]), []).append(ok)
         registrar(e, i, ok)
     ac = sum(map(sum, por.values()))
-    e['simulados'].append({'em': date.today().isoformat(), 'acertos': ac, 'min': round((time.time() - ini) / 60)})
+    e['simulados'].append({'num': num, 'em': date.today().isoformat(), 'acertos': ac, 'min': round((time.time() - ini) / 60)})
     salvar(e)
     print('\nResultado: %d de 65 (%d%%). Meta: 80%% ou mais.' % (ac, 100 * ac // 65))
     for m in sorted(por, key=lambda m: sum(por[m]) / len(por[m])):
-        print('  %-24s %d de %d' % (NOMES[m], sum(por[m]), len(por[m])))
+        print('  %-24s %d de %d' % ((DOMINIOS if num == 2 else NOMES)[m], sum(por[m]), len(por[m])))
     print('Os erros entraram na revisão (saa erros), com explicação.')
 
 
@@ -228,11 +286,17 @@ def painel(e, qs, res):
     v = sum(x['rever'] <= hoje for x in e['erros'].values())
     print('\nErros na fila: %d (%d para hoje)' % (len(e['erros']), v))
     for s in e['simulados']:
-        print('Simulado de %s: %d de 65' % (s['em'], s['acertos']))
+        print('Simulado %d, de %s: %d de 65' % (s.get('num', 1), s['em'], s['acertos']))
+    fc = len(vencidos(e, cartoes([m for m in ORDEM if str(m) in e['feitos']])))
+    if fc:
+        print('Cartões para hoje: %d' % min(fc, CARTOES_DIA))
     if v:
         print('Próximo passo: saa erros')
+    elif fc:
+        print('Próximo passo: saa revisar')
     elif len(e['feitos']) == 14:
-        print('Próximo passo: saa simulado')
+        feitos = {s.get('num', 1) for s in e['simulados']}
+        print('Próximo passo: %s' % ('saa simulado' if 1 not in feitos else 'saa simulado 2' if 2 not in feitos else 'questões oficiais do Skill Builder e marcar a prova'))
     else:
         falta = [i for i in qs if mod(qs[i]) == a and i not in res and i not in e['respostas']]
         print('Próximo passo: %s' % ('saa ler, depois saa questoes' if falta else 'saa feito'))
@@ -312,6 +376,7 @@ def main():
         treinar(e, qs, ids, NOMES[n])
     elif cmd == 'erros':
         hoje = date.today().isoformat()
+        qs.update(simulado2())
         treinar(e, qs, [i for i, x in e['erros'].items() if x['rever'] <= hoje], 'Revisão de erros')
     elif cmd in ('feito', 'desfazer'):
         if cmd == 'desfazer' and not nums:
@@ -323,7 +388,15 @@ def main():
         salvar(e)
         painel(e, qs, res)
     elif cmd == 'simulado':
-        simulado(e, qs, res)
+        if nums and n > 2:
+            sys.exit('há dois simulados: saa simulado e saa simulado 2')
+        if nums and n == 2:
+            qs = simulado2()
+            simulado(e, qs, set(qs), 2)
+        else:
+            simulado(e, qs, res)
+    elif cmd == 'revisar':
+        revisar(e, cartoes([n] if nums else [m for m in ORDEM if str(m) in e['feitos']]))
     elif cmd == 'anotar':
         d = DADOS / 'notas'
         d.mkdir(parents=True, exist_ok=True)

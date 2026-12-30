@@ -117,7 +117,7 @@ O S3 Select não aceita clientes novos. Para consultar com SQL, use o Athena.
 | **st1** (HDD) | 500 MiB/s | Leitura sequencial: big data, logs |
 | **sc1** (HDD) | 250 MiB/s | Raro e barato |
 
-HDD **não** serve como disco de inicialização.
+HDD **não** serve como disco de inicialização. A documentação já lista também os tipos adaptativos **gp3a** e **io2a**, com os mesmos máximos de gp3 e io2.
 
 - **Snapshot:** cópia incremental. É assim que se leva um volume para outra AZ ou Region.
 - **Snapshots Archive:** até 75% mais barato, com mínimo de 90 dias.

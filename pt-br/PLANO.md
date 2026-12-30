@@ -12,9 +12,9 @@ Prova: 65 questões, 130 minutos, 720 de 1.000 para passar, US$ 150. Ritmo suger
 6. Faça a prática da semana.
 7. `saa feito` quando acertar 75% ou mais e souber responder as perguntas do módulo.
 
-Comece todo dia por `saa erros`. Cada erro volta em 1, 7 e 21 dias.
+Comece todo dia por `saa erros` e `saa revisar`. O segundo mostra até 20 cartões "se o enunciado diz, pense em" dos módulos concluídos. Erros e cartões voltam em 1, 7 e 21 dias.
 
-**Não abra os PRACTICE-QUESTIONS.md em inglês, o simulador do site nem a pasta `questoes/`.** Eles têm as 298 questões, e 65 estão guardadas para o simulado final. As páginas de questões em português já saem sem elas.
+**Não abra os PRACTICE-QUESTIONS.md em inglês, o simulador do site nem a pasta `questoes/`, nem o arquivo `simulado-2.json`.** Lá estão as questões guardadas para os seus dois simulados. As páginas de questões em português já saem sem elas.
 
 ## Antes de praticar na AWS
 
@@ -98,9 +98,9 @@ Segurança é o domínio de maior peso: 30%.
 ## Semana 10: Prática (14), simulado e decisão
 
 1. `saa questoes 14` e `saa erros` até zerar os vencidos.
-2. `saa simulado`, em horário e silêncio de prova.
-3. Revise os módulos com pior resultado.
-4. **Marque a prova com 80% ou mais em simulado inédito.** Um só é pouco para ter certeza: faça também as questões oficiais do Skill Builder e, se puder, um pacote pago de simulados.
+2. `saa simulado`, em horário e silêncio de prova. Revise os módulos com pior resultado.
+3. Alguns dias depois, `saa simulado 2`: 65 questões novas, com o resultado por domínio da prova.
+4. **Marque a prova com 80% ou mais nos dois.** Faça também as questões oficiais do Skill Builder e, se puder, um pacote pago de simulados.
 
 ## Créditos
 

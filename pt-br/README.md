@@ -27,7 +27,7 @@ Não é uma tradução literal: a teoria foi reescrita de forma mais curta e con
 | 9 | [13 Custos](13-Cost-Optimization/README.md) | [16](13-Cost-Optimization/PRACTICE-QUESTIONS.md) | [13](../13-Cost-Optimization/README.md) |
 | 10 | [14 Prática](14-Practice/README.md) | [12](14-Practice/PRACTICE-QUESTIONS.md) | [14](../14-Practice/README.md) |
 
-São 298 questões. **65 ficam fora destas páginas**, guardadas para um simulado final.
+São 298 questões do guia original. **65 ficam fora destas páginas**, guardadas para o primeiro simulado. O segundo simulado tem 65 questões novas, escritas para este fork e distribuídas pelos pesos oficiais: 30% segurança, 26% resiliência, 24% desempenho e 20% custos.
 
 ## Estudar pelo terminal
 
@@ -48,7 +48,8 @@ saa
 | `saa ler` | Teoria em português; `--en` abre a original |
 | `saa questoes` | Questões do módulo; `i` troca o idioma |
 | `saa erros` | Erros que venceram |
-| `saa simulado` | 65 questões em 130 minutos |
+| `saa revisar` | Cartões "se o enunciado diz, pense em" |
+| `saa simulado` | 65 questões em 130 minutos; `saa simulado 2` abre o segundo |
 
 O progresso e as anotações ficam em `~/.local/share/saa-c03`, fora do repositório.
 

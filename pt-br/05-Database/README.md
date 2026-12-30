@@ -149,8 +149,8 @@ As Global Tables têm dois modos: eventual (padrão, vence a última gravação)
 |---|---|---|
 | Estruturas | Listas, conjuntos, rankings | Texto simples |
 | Réplica e failover | Sim | Não |
-| Backup | Sim | Não |
-| Vários núcleos | Limitado | Sim |
+| Backup | Sim | Só na versão serverless |
+| Multithread | Não | Sim |
 
 O **Valkey** é o motor aberto derivado do Redis. Nas questões, "Redis" costuma ser a resposta quando há persistência, ranking ou alta disponibilidade.
 

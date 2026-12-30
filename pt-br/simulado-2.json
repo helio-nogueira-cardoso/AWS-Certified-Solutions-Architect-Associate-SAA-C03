@@ -1,0 +1,1385 @@
+[
+ {
+  "id": "S2-1-01",
+  "dominio": 1,
+  "q": "Uma empresa tem 40 contas no AWS Organizations. A equipe de segurança precisa garantir que ninguém, nem os administradores das contas-membro, consiga desativar o AWS CloudTrail. Qual solução atende com a menor sobrecarga operacional?",
+  "options": {
+   "A": "Criar uma regra do AWS Config em cada conta que detecte quando uma trilha for desativada",
+   "B": "Criar em cada conta uma política do IAM que negue essas ações e associá-la aos grupos de administradores",
+   "C": "Definir um permissions boundary para o usuário raiz de cada conta-membro",
+   "D": "Aplicar às unidades organizacionais uma SCP que negue as ações de parar e excluir trilhas"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. A SCP é o teto da conta inteira e vale até para o usuário raiz das contas-membro.",
+   "A: detecta depois do fato; não impede.",
+   "B: o administrador local pode remover a política, e são 40 contas para manter.",
+   "C: boundary só se aplica a usuários e roles, não ao usuário raiz."
+  ]
+ },
+ {
+  "id": "S2-1-02",
+  "dominio": 1,
+  "q": "Uma empresa contratou um fornecedor de monitoramento que atende muitos clientes a partir da própria conta AWS. O fornecedor precisa ler métricas na conta da empresa. Como conceder o acesso da forma mais segura?",
+  "options": {
+   "A": "Criar uma role que confie na conta do fornecedor e exija MFA na trust policy",
+   "B": "Criar um usuário do IAM com permissão de leitura e enviar as access keys por um canal criptografado",
+   "C": "Criar uma role que confie na conta do fornecedor e exija um external ID exclusivo na trust policy",
+   "D": "Convidar a conta do fornecedor para a organização e compartilhar as métricas pelo AWS RAM"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Dá credenciais temporárias, e o external ID impede que o fornecedor seja induzido a usar o acesso por outro cliente.",
+   "A: um sistema automático não tem como digitar o código de MFA, e isso não resolve o confused deputy.",
+   "B: são credenciais permanentes nas mãos de terceiros.",
+   "D: entrega a terceiros um vínculo com a organização e não é assim que se compartilham métricas."
+  ]
+ },
+ {
+  "id": "S2-1-03",
+  "dominio": 1,
+  "q": "Um bucket do S3 guarda relatórios confidenciais. Toda requisição precisa usar conexão criptografada, inclusive as de administradores. O que o arquiteto deve fazer?",
+  "options": {
+   "A": "Ativar o Block Public Access em todos os níveis do bucket",
+   "B": "Adicionar à bucket policy um Deny para todas as ações quando aws:SecureTransport for false",
+   "C": "Ativar a criptografia padrão do bucket com uma chave do KMS",
+   "D": "Adicionar à bucket policy um Allow para todas as ações quando aws:SecureTransport for true"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. O Deny explícito vence qualquer Allow e barra o acesso por HTTP.",
+   "A: bloqueia acesso público, mas não exige HTTPS.",
+   "C: protege o dado em repouso, não em trânsito.",
+   "D: não bloqueia quem já tem permissão pela política de identidade."
+  ]
+ },
+ {
+  "id": "S2-1-04",
+  "dominio": 1,
+  "q": "Uma aplicação em instâncias EC2 em sub-redes privadas lê objetos do S3. A política da empresa proíbe que esse tráfego use endereços públicos, e o bucket só deve aceitar pedidos vindos dessa VPC. Qual combinação atende? (Escolha DUAS.)",
+  "options": {
+   "A": "Criar um VPC peering entre a VPC da aplicação e a VPC do S3",
+   "B": "Criar um NAT gateway em cada AZ e liberar os IPs dele na bucket policy",
+   "C": "Na bucket policy, permitir só o bloco CIDR privado da VPC em aws:SourceIp",
+   "D": "Na bucket policy, negar pedidos cujo aws:SourceVpce seja diferente do ID do endpoint",
+   "E": "Criar um gateway endpoint para o S3 e associá-lo às tabelas de rotas das sub-redes privadas"
+  },
+  "answer": [
+   "D",
+   "E"
+  ],
+  "multi": true,
+  "why": [
+   "D: certa. Restringe o bucket ao endpoint daquela VPC.",
+   "E: certa. Cria o caminho privado até o S3, sem custo adicional.",
+   "A: o S3 não fica em uma VPC sua com a qual se possa fazer peering.",
+   "B: o tráfego sairia por um endereço público.",
+   "C: aws:SourceIp não funciona para tráfego que chega por um endpoint."
+  ]
+ },
+ {
+  "id": "S2-1-05",
+  "dominio": 1,
+  "q": "Uma empresa precisa que a senha de um banco Amazon RDS for PostgreSQL seja trocada automaticamente a cada 30 dias, sem interromper a aplicação e sem manter código próprio. Qual solução atende?",
+  "options": {
+   "A": "Guardar a credencial no AWS Secrets Manager, ativar a rotação automática e ler o segredo na aplicação",
+   "B": "Criptografar a senha com uma chave do KMS e ativar a rotação automática da chave",
+   "C": "Guardar a credencial no Parameter Store como SecureString e definir uma política de expiração",
+   "D": "Guardar a senha em uma variável de ambiente e agendar uma função Lambda que a altere"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. A rotação é nativa para o RDS, e a aplicação sempre busca o valor atual.",
+   "B: gira a chave de criptografia, não a senha.",
+   "C: a expiração apaga ou avisa, mas não troca a senha no banco.",
+   "D: exige código próprio e pode deixar aplicação e banco com valores diferentes."
+  ]
+ },
+ {
+  "id": "S2-1-06",
+  "dominio": 1,
+  "q": "Uma aplicação web atrás de um Application Load Balancer sofre picos de requisições vindas de poucos endereços IP, que tentam adivinhar senhas na página de login. Qual é a solução com a menor sobrecarga operacional?",
+  "options": {
+   "A": "Assinar o AWS Shield Advanced e associá-lo ao ALB",
+   "B": "Criar regras de Deny para esses IPs na network ACL das sub-redes do ALB",
+   "C": "Remover esses IPs das regras de entrada do security group do ALB",
+   "D": "Associar ao ALB uma web ACL do AWS WAF com uma regra baseada em taxa"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Bloqueia sozinha os IPs que passam do limite e os libera quando param.",
+   "A: é voltado a DDoS e custa muito mais que o necessário.",
+   "B: os IPs mudam, e a lista teria de ser mantida à mão.",
+   "C: security group só tem Allow; não há como negar um IP específico."
+  ]
+ },
+ {
+  "id": "S2-1-07",
+  "dominio": 1,
+  "q": "Uma empresa quer que seus 3.000 funcionários acessem 25 contas da AWS com o login do provedor de identidade corporativo, com permissões diferentes em cada conta. Qual solução exige menos administração?",
+  "options": {
+   "A": "Conectar o provedor ao AWS IAM Identity Center e atribuir permission sets a grupos em cada conta",
+   "B": "Sincronizar os funcionários como usuários do IAM na conta de gerenciamento",
+   "C": "Criar um user pool do Amazon Cognito, federá-lo com o provedor corporativo e criar um grupo por conta",
+   "D": "Configurar a federação SAML do IAM separadamente em cada uma das 25 contas"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Um único lugar controla o acesso a todas as contas da organização.",
+   "B: cria milhares de credenciais permanentes e não dá acesso direto às outras contas.",
+   "C: o Cognito é para usuários de aplicativos, não para acesso às contas AWS.",
+   "D: funciona, mas repete a configuração 25 vezes."
+  ]
+ },
+ {
+  "id": "S2-1-08",
+  "dominio": 1,
+  "q": "Uma instituição financeira precisa guardar registros no Amazon S3 por 7 anos. Nesse período ninguém pode apagar nem alterar os objetos, nem o usuário raiz. O que atende ao requisito?",
+  "options": {
+   "A": "Bucket policy que nega s3:DeleteObject a todos",
+   "B": "S3 Object Lock no modo Compliance, com retenção de 7 anos",
+   "C": "Versionamento com MFA Delete ativado",
+   "D": "S3 Object Lock no modo Governance, com retenção de 7 anos"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Nesse modo ninguém apaga nem encurta o prazo, nem o usuário raiz.",
+   "A: quem administra o bucket pode alterar a política.",
+   "C: o usuário raiz, com MFA, ainda pode apagar versões.",
+   "D: quem tem a permissão especial consegue contornar."
+  ]
+ },
+ {
+  "id": "S2-1-09",
+  "dominio": 1,
+  "q": "Por exigência de auditoria, as instâncias de uma VPC só podem abrir conexões HTTPS para uma lista de domínios aprovados na internet. Os IPs desses domínios mudam com frequência. Qual solução aplicar?",
+  "options": {
+   "A": "AWS WAF associado ao NAT gateway da VPC",
+   "B": "VPC Flow Logs com um alarme para destinos desconhecidos",
+   "C": "AWS Network Firewall com uma lista de domínios permitidos",
+   "D": "Regras de saída no security group com os IPs dos domínios"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Inspeciona o tráfego que sai da VPC e filtra pelo nome do domínio.",
+   "A: o WAF filtra requisições web que chegam a recursos como ALB e CloudFront; não se associa a um NAT gateway.",
+   "B: registra as conexões, mas não as bloqueia.",
+   "D: security group não aceita nomes de domínio, e os IPs mudam."
+  ]
+ },
+ {
+  "id": "S2-1-10",
+  "dominio": 1,
+  "q": "Uma empresa armazena dados de clientes em buckets espalhados por várias contas e não sabe quais contêm números de documentos pessoais. Qual serviço identifica esses dados com menos esforço?",
+  "options": {
+   "A": "Amazon Macie",
+   "B": "Amazon Detective",
+   "C": "AWS Config",
+   "D": "Amazon Inspector"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Usa aprendizado de máquina e padrões para achar dados sensíveis no S3.",
+   "B: investiga a causa de incidentes de segurança.",
+   "C: avalia a configuração dos buckets, não o conteúdo.",
+   "D: procura vulnerabilidades de software."
+  ]
+ },
+ {
+  "id": "S2-1-11",
+  "dominio": 1,
+  "q": "Uma aplicação móvel permite que usuários entrem com contas de redes sociais e enviem fotos direto para o Amazon S3. Cada usuário só pode acessar a própria pasta. Qual solução é a mais adequada?",
+  "options": {
+   "A": "Criar um usuário do IAM para cada pessoa que se cadastrar, com uma política restrita à pasta dela",
+   "B": "Tornar o bucket público e usar nomes de pasta difíceis de adivinhar",
+   "C": "Usar o Amazon Cognito com um identity pool que limite cada usuário ao próprio prefixo",
+   "D": "Incluir no aplicativo uma access key com permissão de escrita no bucket"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. O identity pool troca o login por credenciais limitadas à pasta de cada um.",
+   "A: não escala e põe credenciais permanentes no celular.",
+   "B: nome difícil não é controle de acesso.",
+   "D: qualquer pessoa poderia extrair a chave e ver as pastas dos outros."
+  ]
+ },
+ {
+  "id": "S2-1-12",
+  "dominio": 1,
+  "q": "Uma empresa compartilha snapshots criptografados do Amazon EBS com uma conta parceira. O compartilhamento falha: os volumes usam a chave aws/ebs. Como resolver?",
+  "options": {
+   "A": "Remover a criptografia do snapshot original e compartilhá-lo",
+   "B": "Copiar o snapshot com uma customer managed key e compartilhar a cópia e a chave com a conta parceira",
+   "C": "Alterar a key policy da chave aws/ebs para incluir a conta parceira",
+   "D": "Compartilhar o snapshot original e conceder à conta parceira uma role com acesso de leitura ao Amazon EC2"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Só uma chave gerenciada por você aceita permissão para outra conta.",
+   "A: um snapshot criptografado não pode ser descriptografado diretamente, e isso exporia os dados.",
+   "C: não é possível editar a política de uma chave gerenciada pela AWS.",
+   "D: sem acesso à chave, ela não consegue abrir o snapshot."
+  ]
+ },
+ {
+  "id": "S2-1-13",
+  "dominio": 1,
+  "q": "Uma aplicação em três camadas roda em uma VPC. O banco de dados deve aceitar conexões somente das instâncias da camada de aplicação, que mudam de IP com o Auto Scaling. Qual configuração usar?",
+  "options": {
+   "A": "No security group do banco, liberar a porta para os IPs das instâncias e atualizar a lista toda semana",
+   "B": "No security group da aplicação, liberar a saída para qualquer destino",
+   "C": "Na network ACL do banco, liberar a porta para o bloco CIDR da VPC",
+   "D": "No security group do banco, liberar a porta tendo como origem o security group da aplicação"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. A regra acompanha as instâncias, qualquer que seja o IP.",
+   "A: os IPs mudam a cada ajuste do grupo.",
+   "B: não controla quem entra no banco.",
+   "C: abre o banco para todas as camadas."
+  ]
+ },
+ {
+  "id": "S2-1-14",
+  "dominio": 1,
+  "q": "Uma empresa precisa rastrear quem leu objetos específicos em um bucket do S3. O event history do CloudTrail não mostra essas leituras. O que falta fazer?",
+  "options": {
+   "A": "Ativar o CloudTrail Insights na trilha existente",
+   "B": "Ativar os management events em todas as Regions",
+   "C": "Ativar data events do S3 em uma trilha do CloudTrail",
+   "D": "Ativar os VPC Flow Logs nas sub-redes que acessam o bucket"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Leituras de objetos são data events, desativados por padrão.",
+   "A: aponta atividade fora do normal, não cada leitura.",
+   "B: leituras de objetos não são eventos de gestão.",
+   "D: mostram IPs e portas, não objetos nem identidades."
+  ]
+ },
+ {
+  "id": "S2-1-15",
+  "dominio": 1,
+  "q": "Um time de desenvolvimento precisa criar roles do IAM para suas funções Lambda, mas não pode criar roles com mais permissões do que o permitido pela segurança. Como delegar isso com segurança?",
+  "options": {
+   "A": "Permitir iam:CreateRole somente se a role nova receber o permissions boundary definido pela segurança",
+   "B": "Exigir que todas as roles sejam criadas pela equipe de segurança mediante chamado",
+   "C": "Criar um grupo do IAM para o time e associar as roles a esse grupo",
+   "D": "Conceder ao time a política AdministratorAccess e revisar as roles no fim de cada mês"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. O boundary limita qualquer role criada pelo time.",
+   "B: é seguro, mas não delega nada.",
+   "C: grupos contêm usuários, não roles.",
+   "D: permite abuso até a revisão."
+  ]
+ },
+ {
+  "id": "S2-1-16",
+  "dominio": 1,
+  "q": "Os administradores acessam instâncias EC2 em sub-redes privadas por um bastion host com a porta 22 aberta para a internet. A empresa quer eliminar portas de entrada e registrar as sessões. Qual solução tem a menor sobrecarga operacional?",
+  "options": {
+   "A": "Mover o bastion para uma sub-rede privada atrás de um Network Load Balancer",
+   "B": "Usar o Session Manager do AWS Systems Manager e gravar as sessões no S3 ou no CloudWatch Logs",
+   "C": "Restringir a porta 22 do bastion ao IP do escritório e registrar as conexões com os VPC Flow Logs",
+   "D": "Substituir o bastion por uma AWS Client VPN e manter as chaves SSH"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Dispensa porta de entrada, chave SSH e bastion, e registra a sessão.",
+   "A: continua havendo uma entrada pública para administrar.",
+   "C: mantém o bastion e não registra os comandos.",
+   "D: ainda exige a porta 22 nas instâncias e a gestão de chaves."
+  ]
+ },
+ {
+  "id": "S2-1-17",
+  "dominio": 1,
+  "q": "Uma empresa distribui vídeos pagos pelo Amazon CloudFront. Cada vídeo é dividido em centenas de arquivos, e só assinantes podem ver. Os endereços dos arquivos não devem mudar. O que usar?",
+  "options": {
+   "A": "CloudFront signed URLs",
+   "B": "S3 presigned URLs",
+   "C": "Geo restriction do CloudFront",
+   "D": "CloudFront signed cookies"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Liberam vários arquivos de uma vez sem alterar os endereços.",
+   "A: mudariam o endereço de cada arquivo; são melhores para arquivos individuais.",
+   "B: contornariam o CloudFront e exigiriam um link por arquivo.",
+   "C: filtra por país, não por assinante."
+  ]
+ },
+ {
+  "id": "S2-1-18",
+  "dominio": 1,
+  "q": "Uma empresa usa um Application Load Balancer como origem do CloudFront e precisa impedir que usuários acessem o ALB diretamente. Quais medidas ajudam? (Escolha DUAS.)",
+  "options": {
+   "A": "Fazer o CloudFront enviar um cabeçalho secreto e configurar o ALB para recusar pedidos sem ele",
+   "B": "Configurar o Origin Access Control da distribuição para o ALB",
+   "C": "Ativar o cross-zone load balancing no Application Load Balancer",
+   "D": "Permitir no security group do ALB somente a lista de prefixos gerenciada do CloudFront",
+   "E": "Ativar o Block Public Access no Application Load Balancer"
+  },
+  "answer": [
+   "A",
+   "D"
+  ],
+  "multi": true,
+  "why": [
+   "A: certa. Garante que o pedido passou pela sua distribuição, e não pela de outra pessoa.",
+   "D: certa. Só os endereços do CloudFront chegam ao ALB.",
+   "B: o OAC não atende origens do tipo ALB.",
+   "C: distribui a carga entre AZs; não controla acesso.",
+   "E: esse recurso é do S3, não do ALB."
+  ]
+ },
+ {
+  "id": "S2-1-19",
+  "dominio": 1,
+  "q": "Uma empresa regulada precisa que as chaves de criptografia fiquem em hardware dedicado, sob controle exclusivo dela, sem que a AWS tenha acesso. Qual serviço atende?",
+  "options": {
+   "A": "AWS KMS com customer managed keys",
+   "B": "AWS CloudHSM",
+   "C": "AWS KMS com chaves gerenciadas pela AWS",
+   "D": "AWS Secrets Manager"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Oferece HSMs dedicados, e só o cliente controla as chaves.",
+   "A: o hardware é compartilhado, e o serviço é operado pela AWS.",
+   "C: quem controla as chaves é a AWS.",
+   "D: guarda segredos; não é um HSM."
+  ]
+ },
+ {
+  "id": "S2-1-20",
+  "dominio": 1,
+  "q": "Uma empresa quer reagir em minutos quando o Amazon GuardDuty apontar uma instância EC2 comprometida, isolando-a da rede sem ação humana. Qual solução é a mais adequada?",
+  "options": {
+   "A": "Criar uma regra do Amazon EventBridge que acione uma função Lambda para trocar o security group",
+   "B": "Enviar os achados por e-mail com o Amazon SNS para o time de plantão",
+   "C": "Configurar no próprio GuardDuty o encerramento automático das instâncias com achados de alta gravidade",
+   "D": "Criar uma regra do AWS Config que marque a instância como fora de conformidade"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. O GuardDuty publica os achados no EventBridge, e a função isola a instância.",
+   "B: depende de uma pessoa.",
+   "C: o GuardDuty detecta; não executa essa ação sozinho.",
+   "D: avalia configuração e não reage ao achado do GuardDuty."
+  ]
+ },
+ {
+  "id": "S2-2-01",
+  "dominio": 2,
+  "q": "Uma aplicação web roda em instâncias EC2 em uma única AZ, atrás de um Application Load Balancer. A empresa precisa que ela continue funcionando se a AZ falhar. O que fazer?",
+  "options": {
+   "A": "Criar um segundo ALB na mesma AZ, com o próprio grupo de instâncias, e dividir o tráfego com o Route 53",
+   "B": "Colocar as instâncias em um cluster placement group",
+   "C": "Configurar o grupo de Auto Scaling e o ALB para usar sub-redes em pelo menos duas AZs",
+   "D": "Aumentar o tamanho das instâncias e ativar o detailed monitoring"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Se uma AZ cair, o ALB usa as outras, e o grupo repõe a capacidade.",
+   "A: os dois cairiam juntos.",
+   "B: aproxima as instâncias dentro da mesma AZ, o oposto do pedido.",
+   "D: continua tudo em uma AZ."
+  ]
+ },
+ {
+  "id": "S2-2-02",
+  "dominio": 2,
+  "q": "Um sistema de pedidos chama diretamente o serviço de estoque. Quando o estoque fica fora do ar, os pedidos se perdem. Qual mudança resolve com menos alterações?",
+  "options": {
+   "A": "Colocar o serviço de estoque atrás de um Network Load Balancer",
+   "B": "Publicar os pedidos em um tópico do Amazon SNS com o estoque como assinante HTTP",
+   "C": "Aumentar o tempo limite das chamadas ao serviço de estoque",
+   "D": "Enviar os pedidos a uma fila do Amazon SQS, lida pelo serviço de estoque"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Os pedidos esperam na fila até o serviço voltar.",
+   "A: não ajuda quando todo o serviço está fora.",
+   "B: o SNS não guarda mensagens; esgotadas as tentativas, o pedido se perde.",
+   "C: só adia a falha."
+  ]
+ },
+ {
+  "id": "S2-2-03",
+  "dominio": 2,
+  "q": "Uma aplicação processa mensagens de uma fila SQS Standard em até 5 minutos cada. Algumas estão sendo processadas duas vezes por consumidores diferentes. O visibility timeout é de 30 segundos. Qual é a primeira correção?",
+  "options": {
+   "A": "Ativar o long polling com espera de 20 segundos",
+   "B": "Configurar uma dead-letter queue com uma tentativa",
+   "C": "Reduzir o período de retenção da fila para 5 minutos, o tempo do processamento",
+   "D": "Aumentar o visibility timeout para mais que o tempo de processamento"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Hoje a mensagem reaparece antes de o primeiro consumidor terminar.",
+   "A: reduz leituras vazias, não a duplicação.",
+   "B: mandaria para a DLQ mensagens que ainda estão em processamento.",
+   "C: apagaria mensagens ainda não lidas."
+  ]
+ },
+ {
+  "id": "S2-2-04",
+  "dominio": 2,
+  "q": "Uma empresa precisa de recuperação de desastres em outra Region com RPO de segundos e RTO de poucos minutos. O orçamento não permite manter capacidade total na segunda Region. Qual estratégia escolher?",
+  "options": {
+   "A": "Pilot light",
+   "B": "Backup and restore",
+   "C": "Warm standby",
+   "D": "Multi-site active-active"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Mantém um ambiente menor, mas funcionando, que só precisa crescer.",
+   "A: os servidores estão desligados; ligar e testar costuma levar dezenas de minutos.",
+   "B: leva horas para voltar.",
+   "D: atende, mas exige capacidade plena nas duas Regions."
+  ]
+ },
+ {
+  "id": "S2-2-05",
+  "dominio": 2,
+  "q": "Um banco Amazon RDS for MySQL atende uma aplicação crítica. A empresa quer failover automático em caso de falha da AZ, sem mudar a string de conexão. O que configurar?",
+  "options": {
+   "A": "Uma implantação Multi-AZ",
+   "B": "Um volume EBS io2 com Multi-Attach",
+   "C": "Snapshots automáticos a cada hora copiados para outra AZ",
+   "D": "Uma read replica em outra AZ"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Mantém uma cópia síncrona em outra AZ e troca o destino do mesmo endereço.",
+   "B: o RDS não expõe os volumes, e o Multi-Attach fica em uma só AZ.",
+   "C: a restauração é manual e cria outro endereço.",
+   "D: a promoção é manual, e o endereço muda."
+  ]
+ },
+ {
+  "id": "S2-2-06",
+  "dominio": 2,
+  "q": "Instâncias de um grupo de Auto Scaling estão ligadas, mas a aplicação travou. O ALB as marca como unhealthy, e mesmo assim o grupo não as substitui. Qual é a causa mais provável?",
+  "options": {
+   "A": "O deregistration delay do target group está alto demais",
+   "B": "O grupo usa apenas os health checks do EC2",
+   "C": "O grupo está usando target tracking em vez de step scaling",
+   "D": "O ALB está com o cross-zone load balancing desativado"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Sem isso, o grupo só vê que a máquina está ligada.",
+   "A: só atrasa a retirada do alvo.",
+   "C: a política de escala não decide a troca de instâncias defeituosas.",
+   "D: afeta a distribuição, não a substituição."
+  ]
+ },
+ {
+  "id": "S2-2-07",
+  "dominio": 2,
+  "q": "Uma empresa precisa que seu site responda a partir de uma segunda Region quando a principal falhar. Nos dias normais, todo o tráfego vai para a principal. Qual configuração do Route 53 usar?",
+  "options": {
+   "A": "Geolocation routing com registro padrão",
+   "B": "Failover routing com health check no registro primário",
+   "C": "Simple routing com os dois endereços no mesmo registro",
+   "D": "Weighted routing com pesos 50 e 50"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Manda tudo ao primário e troca quando o health check falha.",
+   "A: escolhe pelo local do usuário.",
+   "C: não verifica a saúde e mistura os destinos.",
+   "D: dividiria o tráfego nos dias normais."
+  ]
+ },
+ {
+  "id": "S2-2-08",
+  "dominio": 2,
+  "q": "Uma loja recebe pedidos que precisam ser tratados na ordem em que cada cliente os fez, sem duplicatas. Clientes diferentes podem ser atendidos em paralelo. Qual configuração atende?",
+  "options": {
+   "A": "Fila SQS FIFO com o mesmo message group ID para todos os pedidos",
+   "B": "Tópico SNS Standard com filtro por cliente",
+   "C": "Fila SQS Standard com o ID do cliente como atributo da mensagem",
+   "D": "Fila SQS FIFO com o ID do cliente como message group ID"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. A ordem vale dentro de cada grupo, e grupos diferentes correm em paralelo.",
+   "A: mantém a ordem, mas impede o paralelismo.",
+   "B: não garante a ordem.",
+   "C: a fila Standard não garante ordem nem ausência de duplicatas."
+  ]
+ },
+ {
+  "id": "S2-2-09",
+  "dominio": 2,
+  "q": "Quando um cliente conclui uma compra, três sistemas independentes precisam ser avisados: faturamento, estoque e entrega. Cada um trabalha em ritmo próprio, e nenhum aviso pode se perder. Qual arquitetura usar?",
+  "options": {
+   "A": "Três chamadas síncronas em sequência feitas pela aplicação de compra",
+   "B": "Um tópico SNS com três assinaturas de e-mail",
+   "C": "Um tópico SNS que distribui para três filas SQS, uma por sistema",
+   "D": "Uma única fila SQS lida pelos três sistemas"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Cada sistema recebe a própria cópia e a processa no seu ritmo.",
+   "A: a queda de um sistema trava a compra.",
+   "B: e-mail não serve de integração entre sistemas.",
+   "D: cada mensagem seria consumida por apenas um deles."
+  ]
+ },
+ {
+  "id": "S2-2-10",
+  "dominio": 2,
+  "q": "Uma VPC tem sub-redes privadas em três AZs. Todas saem para a internet por um único NAT gateway zonal. O que o arquiteto deve recomendar para eliminar o ponto único de falha?",
+  "options": {
+   "A": "Criar um NAT gateway por AZ e rotear cada sub-rede privada para o da própria AZ",
+   "B": "Trocar o NAT gateway por um internet gateway nas rotas privadas",
+   "C": "Criar um segundo NAT gateway na mesma AZ e dividir as rotas",
+   "D": "Associar mais dois endereços Elastic IP ao NAT gateway existente, um para cada AZ"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. A queda de uma AZ não afeta a saída das outras.",
+   "B: tornaria públicas as sub-redes.",
+   "C: os dois dependem da mesma AZ.",
+   "D: aumenta as conexões, não a disponibilidade."
+  ]
+ },
+ {
+  "id": "S2-2-11",
+  "dominio": 2,
+  "q": "Uma aplicação guarda sessões de usuário na memória das instâncias EC2. Quando o Auto Scaling remove uma instância, os usuários são desconectados. Qual é a melhor solução?",
+  "options": {
+   "A": "Guardar as sessões no Amazon ElastiCache",
+   "B": "Guardar as sessões em um instance store",
+   "C": "Aumentar o mínimo do grupo de Auto Scaling para nunca reduzir",
+   "D": "Ativar sticky sessions no Application Load Balancer"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. A sessão deixa de depender da instância e continua rápida.",
+   "B: some junto com a instância.",
+   "C: custa mais e não cobre falhas de instância.",
+   "D: prende o usuário à instância; se ela sair, a sessão se perde do mesmo jeito."
+  ]
+ },
+ {
+  "id": "S2-2-12",
+  "dominio": 2,
+  "q": "Uma empresa usa um banco Amazon Aurora PostgreSQL e precisa de uma cópia em outra Region, com atraso típico abaixo de um segundo e recuperação rápida se a Region principal cair. O que usar?",
+  "options": {
+   "A": "Uma Aurora Replica em outra AZ da mesma Region",
+   "B": "Cópia diária de snapshots para outra Region",
+   "C": "Aurora Global Database",
+   "D": "AWS DMS com full load toda noite"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Replica no nível do armazenamento, com atraso típico menor que um segundo.",
+   "A: não protege contra a queda da Region.",
+   "B: pode perder até um dia de dados.",
+   "D: também deixa horas de atraso."
+  ]
+ },
+ {
+  "id": "S2-2-13",
+  "dominio": 2,
+  "q": "Arquivos importantes em um bucket do S3 foram sobrescritos por engano. A empresa quer poder voltar a versões anteriores e manter uma cópia em outra Region. Quais ações são necessárias? (Escolha DUAS.)",
+  "options": {
+   "A": "Ativar o S3 Transfer Acceleration no bucket de origem",
+   "B": "Ativar o versionamento nos dois buckets",
+   "C": "Mover os objetos para a classe S3 One Zone-IA",
+   "D": "Criar uma regra de Lifecycle que copie os objetos para a outra Region",
+   "E": "Configurar a Cross-Region Replication para o bucket da outra Region"
+  },
+  "answer": [
+   "B",
+   "E"
+  ],
+  "multi": true,
+  "why": [
+   "B: certa. Permite voltar no tempo e é exigência da replicação.",
+   "E: certa. Cria a cópia nos novos objetos de forma automática.",
+   "A: acelera envios; não faz cópia nem versões.",
+   "C: reduz a proteção para uma só AZ.",
+   "D: Lifecycle muda de classe ou expira; não copia entre Regions."
+  ]
+ },
+ {
+  "id": "S2-2-14",
+  "dominio": 2,
+  "q": "Um processo de aprovação de crédito tem oito etapas, com condições, novas tentativas em caso de erro e uma etapa que espera a decisão de uma pessoa por até três dias. Qual serviço é o mais adequado?",
+  "options": {
+   "A": "Uma função Lambda que execute as oito etapas em sequência",
+   "B": "AWS Step Functions com um workflow Standard",
+   "C": "Oito filas SQS encadeadas com funções Lambda",
+   "D": "AWS Step Functions com um workflow Express"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Trata condições, erros e esperas longas, por até um ano.",
+   "A: a função não pode esperar dias.",
+   "C: funciona, mas o controle do fluxo e dos erros ficaria no seu código.",
+   "D: dura no máximo cinco minutos."
+  ]
+ },
+ {
+  "id": "S2-2-15",
+  "dominio": 2,
+  "q": "Uma função Lambda grava em um banco Amazon RDS. Em horários de pico, milhares de execuções simultâneas esgotam as conexões do banco. Qual solução exige menos mudanças?",
+  "options": {
+   "A": "Ativar o Multi-AZ no banco",
+   "B": "Migrar o banco para o Amazon DynamoDB com capacidade on-demand",
+   "C": "Aumentar a memória da função Lambda",
+   "D": "Colocar o Amazon RDS Proxy entre a função e o banco"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Reaproveita as conexões e protege o banco nos picos.",
+   "A: melhora a disponibilidade, não o limite de conexões.",
+   "B: resolveria, mas exige refazer o modelo de dados.",
+   "C: não reduz o número de conexões."
+  ]
+ },
+ {
+  "id": "S2-2-16",
+  "dominio": 2,
+  "q": "Uma empresa quer uma política única de backup para volumes EBS, bancos RDS e sistemas EFS em várias contas, com cópia em outra Region e proteção contra exclusão antecipada. Qual solução usar?",
+  "options": {
+   "A": "Scripts em funções Lambda agendadas em cada conta",
+   "B": "AWS DataSync com tarefas diárias para o Amazon S3",
+   "C": "Amazon Data Lifecycle Manager em cada conta, com políticas por tag e cópia entre Regions",
+   "D": "AWS Backup com planos aplicados pela organização, cópia entre Regions e Vault Lock"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Centraliza os serviços e impede apagar antes do prazo.",
+   "A: exigem manutenção e não protegem contra exclusão.",
+   "B: copia arquivos; não faz backup de volumes nem de bancos.",
+   "C: cobre snapshots do EBS e AMIs, não RDS nem EFS."
+  ]
+ },
+ {
+  "id": "S2-2-17",
+  "dominio": 2,
+  "q": "Uma tabela do Amazon DynamoDB precisa aceitar leituras e gravações em três Regions, com baixa latência local em cada uma. Qual recurso usar?",
+  "options": {
+   "A": "DynamoDB Streams com arquivamento no Amazon S3",
+   "B": "DynamoDB Accelerator (DAX) em cada Region",
+   "C": "DynamoDB Global Tables",
+   "D": "Point-in-time recovery com restauração em cada Region"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Cada Region tem uma réplica que lê e grava.",
+   "A: guarda mudanças, mas não cria tabelas graváveis.",
+   "B: é cache de leitura de uma tabela regional; não replica.",
+   "D: serve para recuperação, não para uso simultâneo."
+  ]
+ },
+ {
+  "id": "S2-3-01",
+  "dominio": 3,
+  "q": "Um jogo on-line usa UDP e tem jogadores em todos os continentes. A empresa precisa reduzir a latência e fornecer dois endereços IP fixos para liberação em firewalls. Qual serviço usar?",
+  "options": {
+   "A": "AWS Global Accelerator",
+   "B": "Amazon CloudFront",
+   "C": "Amazon Route 53 com latency routing",
+   "D": "Application Load Balancer em cada Region"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Dá IPs anycast fixos, aceita UDP e leva o tráfego pela rede da AWS.",
+   "B: é voltado a HTTP e HTTPS.",
+   "C: escolhe a Region, mas o tráfego segue pela internet e não há IPs fixos globais.",
+   "D: não aceita UDP nem tem IP fixo."
+  ]
+ },
+ {
+  "id": "S2-3-02",
+  "dominio": 3,
+  "q": "Uma aplicação lê repetidamente os mesmos itens de uma tabela do DynamoDB e precisa de resposta em microssegundos, com o mínimo de mudança no código. O que usar?",
+  "options": {
+   "A": "DynamoDB Global Tables",
+   "B": "DynamoDB Accelerator (DAX)",
+   "C": "Amazon ElastiCache for Memcached",
+   "D": "Um global secondary index na tabela"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. É um cache compatível com a API do DynamoDB.",
+   "A: aproxima os dados de outras Regions, ainda em milissegundos.",
+   "C: exigiria escrever a lógica de cache na aplicação.",
+   "D: cria outra forma de consulta, não um cache."
+  ]
+ },
+ {
+  "id": "S2-3-03",
+  "dominio": 3,
+  "q": "Relatórios pesados deixam lento o banco Amazon RDS for PostgreSQL usado pela aplicação. Os relatórios aceitam alguns segundos de atraso nos dados. Qual é a solução mais simples?",
+  "options": {
+   "A": "Criar uma read replica e apontar os relatórios para ela",
+   "B": "Mover o banco para um volume st1",
+   "C": "Aumentar o período de retenção dos backups automáticos",
+   "D": "Converter o banco em Multi-AZ com uma instância reserva e consultar a reserva"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Tira a carga de leitura do banco principal.",
+   "B: HDD piora o acesso aleatório de um banco.",
+   "C: não muda o desempenho.",
+   "D: essa reserva não aceita conexões."
+  ]
+ },
+ {
+  "id": "S2-3-04",
+  "dominio": 3,
+  "q": "Uma carga de simulação científica usa dezenas de instâncias EC2 que trocam dados o tempo todo e precisa da menor latência de rede possível. Qual configuração escolher?",
+  "options": {
+   "A": "Instâncias em Regions diferentes ligadas por Transit Gateway",
+   "B": "Cluster placement group com Elastic Fabric Adapter",
+   "C": "Partition placement group com enhanced networking",
+   "D": "Spread placement group em três AZs"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Mantém as instâncias próximas e usa uma interface feita para HPC.",
+   "A: a distância entre Regions aumenta muito a latência.",
+   "C: isola falhas de rack; não busca a menor latência.",
+   "D: separa as instâncias e aumenta a latência."
+  ]
+ },
+ {
+  "id": "S2-3-05",
+  "dominio": 3,
+  "q": "Uma aplicação de HPC em Linux precisa de um sistema de arquivos compartilhado de altíssima vazão, ligado a dados que já estão no Amazon S3. Qual serviço usar?",
+  "options": {
+   "A": "Amazon EFS com a classe Infrequent Access",
+   "B": "Amazon FSx for Windows File Server",
+   "C": "Amazon FSx for Lustre",
+   "D": "AWS Storage Gateway no modo S3 File Gateway"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. É feito para HPC e se liga a buckets do S3.",
+   "A: é compartilhado, mas não é feito para esse nível de vazão.",
+   "B: usa SMB e é voltado ao Windows.",
+   "D: dá acesso híbrido com cache; não é feito para HPC."
+  ]
+ },
+ {
+  "id": "S2-3-06",
+  "dominio": 3,
+  "q": "Usuários do mundo todo enviam arquivos de 2 GB a 10 GB para um bucket em us-east-1, e os envios são lentos e falham com frequência. Quais medidas melhoram o desempenho? (Escolha DUAS.)",
+  "options": {
+   "A": "Ativar o S3 Transfer Acceleration no bucket",
+   "B": "Mudar a classe dos objetos para S3 Standard-IA",
+   "C": "Usar multipart upload no aplicativo",
+   "D": "Criar um gateway endpoint para o S3",
+   "E": "Ativar o versionamento no bucket"
+  },
+  "answer": [
+   "A",
+   "C"
+  ],
+  "multi": true,
+  "why": [
+   "A: certa. O arquivo entra pela borda mais próxima e segue pela rede da AWS.",
+   "C: certa. Envia partes em paralelo e repete só as que falharem.",
+   "B: altera o custo de armazenamento, não a velocidade de envio.",
+   "D: só serve ao tráfego de dentro da VPC.",
+   "E: guarda versões; não acelera envios."
+  ]
+ },
+ {
+  "id": "S2-3-07",
+  "dominio": 3,
+  "q": "Uma fila SQS alimenta um grupo de Auto Scaling de processadores. A CPU fica baixa mesmo com a fila crescendo, porque o trabalho espera respostas externas. Como escalar corretamente?",
+  "options": {
+   "A": "Usar scheduled scaling a cada hora",
+   "B": "Usar target tracking com a média de CPU em 50% e um período de aquecimento menor",
+   "C": "Trocar as instâncias por uma família otimizada para computação",
+   "D": "Usar target tracking com uma métrica de mensagens pendentes por instância"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Mede a demanda real de trabalho.",
+   "A: não acompanha a chegada das mensagens.",
+   "B: a CPU não reflete a fila nesse caso.",
+   "C: a CPU já está sobrando."
+  ]
+ },
+ {
+  "id": "S2-3-08",
+  "dominio": 3,
+  "q": "Uma empresa recebe dados de cliques de milhões de usuários e quer entregá-los no Amazon S3 em Parquet, em quase tempo real, sem administrar servidores. Qual é a solução mais simples?",
+  "options": {
+   "A": "Kinesis Data Streams com uma aplicação consumidora em EC2",
+   "B": "Fila SQS com uma função Lambda que grave um arquivo por mensagem",
+   "C": "Amazon Data Firehose com conversão de formato",
+   "D": "Amazon EMR com um job diário"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Junta os registros, converte para Parquet e entrega no S3.",
+   "A: exige escrever e manter o consumidor.",
+   "B: geraria milhões de arquivos pequenos e exigiria código para o Parquet.",
+   "D: é processamento em lote e exige administrar o cluster."
+  ]
+ },
+ {
+  "id": "S2-3-09",
+  "dominio": 3,
+  "q": "Vários times precisam ler o mesmo fluxo de eventos em tempo real, cada um com sua aplicação, e reprocessar os últimos três dias quando houver erro. Qual serviço atende?",
+  "options": {
+   "A": "Amazon SNS",
+   "B": "Amazon Kinesis Data Streams com retenção estendida",
+   "C": "Amazon SQS Standard com retenção de três dias",
+   "D": "Amazon Data Firehose com entrega no Amazon S3"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Aceita vários consumidores e guarda os dados para releitura.",
+   "A: entrega na hora e não permite reler.",
+   "C: a mensagem some depois de processada por um consumidor.",
+   "D: entrega em um destino e não guarda o fluxo para releitura."
+  ]
+ },
+ {
+  "id": "S2-3-10",
+  "dominio": 3,
+  "q": "Uma aplicação PHP precisa que instâncias EC2 Linux em três AZs leiam e gravem os mesmos arquivos ao mesmo tempo. O volume cresce sem previsão. O que usar?",
+  "options": {
+   "A": "Um volume EBS gp3 por instância",
+   "B": "Instance store com sincronização por script",
+   "C": "Um volume EBS io2 com Multi-Attach",
+   "D": "Amazon EFS"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. É um sistema de arquivos compartilhado entre AZs, que cresce sozinho.",
+   "A: cada instância veria arquivos diferentes.",
+   "B: é efêmero e exige manter as cópias.",
+   "C: funciona apenas dentro de uma AZ."
+  ]
+ },
+ {
+  "id": "S2-3-11",
+  "dominio": 3,
+  "q": "Um banco de dados em EC2 precisa de 120.000 IOPS sustentados em um único volume, com latência consistente e a maior durabilidade. Qual volume escolher?",
+  "options": {
+   "A": "io2",
+   "B": "gp2",
+   "C": "st1",
+   "D": "gp3"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Chega a 256.000 IOPS, com durabilidade de 99,999%.",
+   "B: o máximo é de 16.000 IOPS.",
+   "C: é HDD, feito para leitura sequencial.",
+   "D: o máximo é de 80.000 IOPS, abaixo do pedido."
+  ]
+ },
+ {
+  "id": "S2-3-12",
+  "dominio": 3,
+  "q": "Uma API usa funções Lambda. Depois de períodos sem uso, a primeira resposta demora vários segundos, o que não é aceitável no horário comercial. Qual é a solução?",
+  "options": {
+   "A": "Configurar provisioned concurrency, com ajuste programado para o horário comercial",
+   "B": "Configurar reserved concurrency para a função",
+   "C": "Aumentar o timeout da função para o máximo e também a memória disponível para as execuções",
+   "D": "Colocar uma fila SQS entre a API e a função"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Mantém ambientes prontos quando são necessários.",
+   "B: reserva parte da cota, mas não deixa ambientes prontos.",
+   "C: o timeout não muda a demora inicial, e mais memória só a reduz em parte.",
+   "D: o cliente continuaria esperando, ou receberia a resposta depois."
+  ]
+ },
+ {
+  "id": "S2-3-13",
+  "dominio": 3,
+  "q": "Uma empresa consulta com o Amazon Athena um grande conjunto de arquivos CSV no S3. As consultas filtram por data e usam poucas colunas, mas são lentas e caras. O que mais melhora desempenho e custo? (Escolha DUAS.)",
+  "options": {
+   "A": "Converter os arquivos para Parquet",
+   "B": "Mover os dados para o S3 Glacier Flexible Retrieval",
+   "C": "Particionar os dados por data",
+   "D": "Dividir os dados em arquivos de poucos KB",
+   "E": "Ativar a replicação para outra Region"
+  },
+  "answer": [
+   "A",
+   "C"
+  ],
+  "multi": true,
+  "why": [
+   "A: certa. O Athena lê só as colunas necessárias.",
+   "C: certa. O Athena ignora as datas fora do filtro.",
+   "B: os objetos precisariam ser restaurados antes da consulta.",
+   "D: muitos arquivos pequenos deixam a consulta mais lenta.",
+   "E: duplica o custo e não muda a consulta."
+  ]
+ },
+ {
+  "id": "S2-3-14",
+  "dominio": 3,
+  "q": "Uma empresa tem 60 VPCs e três escritórios que precisam se comunicar entre si. A malha de VPC peerings ficou impossível de administrar. O que recomendar?",
+  "options": {
+   "A": "Um internet gateway compartilhado entre as VPCs",
+   "B": "Uma VPC central com peering para as demais",
+   "C": "AWS Transit Gateway com as VPCs e as conexões dos escritórios associadas",
+   "D": "AWS PrivateLink com um interface endpoint em cada VPC para todas as demais"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. É um ponto central que permite o roteamento transitivo.",
+   "A: cada VPC usa o próprio, e o tráfego iria pela internet.",
+   "B: o peering não é transitivo, então as VPCs não falariam entre si.",
+   "D: expõe serviços específicos; não liga redes inteiras."
+  ]
+ },
+ {
+  "id": "S2-3-15",
+  "dominio": 3,
+  "q": "Um site exibe conteúdo em idiomas diferentes conforme o país do visitante, por exigência de contratos de licenciamento. Qual política do Route 53 usar?",
+  "options": {
+   "A": "Multivalue answer routing",
+   "B": "Geolocation routing",
+   "C": "Latency-based routing",
+   "D": "Weighted routing"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Decide pelo local do usuário, como país ou continente.",
+   "A: devolve vários destinos saudáveis, sem olhar o país.",
+   "C: escolhe a Region mais rápida, que pode não ser a do país do usuário.",
+   "D: divide por porcentagem."
+  ]
+ },
+ {
+  "id": "S2-3-16",
+  "dominio": 3,
+  "q": "Uma empresa precisa rodar contêineres sem administrar servidores. A equipe não conhece Kubernetes e quer integração simples com o IAM e com o Application Load Balancer. O que escolher?",
+  "options": {
+   "A": "Docker instalado em instâncias EC2 com Auto Scaling",
+   "B": "Amazon EKS com nós EC2 autogerenciados",
+   "C": "Amazon ECS com instâncias EC2",
+   "D": "Amazon ECS com AWS Fargate"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. É o orquestrador da AWS, sem servidores para cuidar.",
+   "A: deixa servidores e orquestração por conta da equipe.",
+   "B: exige conhecer Kubernetes e cuidar das instâncias.",
+   "C: ainda há instâncias para corrigir e dimensionar."
+  ]
+ },
+ {
+  "id": "S2-4-01",
+  "dominio": 4,
+  "q": "Um processamento de imagens roda toda noite em EC2, leva cerca de duas horas, pode ser interrompido e retomado. Qual opção de compra é a mais econômica?",
+  "options": {
+   "A": "Spot Instances",
+   "B": "On-Demand Instances",
+   "C": "Reserved Instances de um ano",
+   "D": "Dedicated Hosts"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Têm o maior desconto, e a carga tolera interrupções.",
+   "B: atendem, mas custam mais.",
+   "C: pagam o dia inteiro por duas horas de uso.",
+   "D: são a opção mais cara, para licenças ou isolamento."
+  ]
+ },
+ {
+  "id": "S2-4-02",
+  "dominio": 4,
+  "q": "Uma empresa usa EC2, AWS Fargate e AWS Lambda de forma constante e planeja trocar de família de instâncias no próximo ano. Qual compromisso dá desconto em tudo isso?",
+  "options": {
+   "A": "Convertible Reserved Instances",
+   "B": "EC2 Instance Savings Plan",
+   "C": "Compute Savings Plan",
+   "D": "Standard Reserved Instances"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Cobre os três serviços, em qualquer família ou Region.",
+   "A: permitem trocar de família, mas só no EC2.",
+   "B: vale só para uma família de EC2 em uma Region.",
+   "D: não cobrem Fargate nem Lambda, e a família é fixa."
+  ]
+ },
+ {
+  "id": "S2-4-03",
+  "dominio": 4,
+  "q": "Instâncias em sub-redes privadas baixam muitos terabytes do Amazon S3 na mesma Region, por um NAT gateway. A conta de processamento de dados do NAT está alta. Qual mudança reduz mais o custo?",
+  "options": {
+   "A": "Ativar o S3 Transfer Acceleration",
+   "B": "Criar um gateway endpoint para o S3",
+   "C": "Trocar o NAT gateway por uma NAT instance maior",
+   "D": "Criar um interface endpoint para o S3"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. O tráfego do S3 deixa de passar pelo NAT, e o endpoint não tem custo adicional.",
+   "A: acrescenta custo e não evita o NAT.",
+   "C: continua havendo custo de instância e mais administração.",
+   "D: reduz o custo, mas ainda cobra por hora e por GB."
+  ]
+ },
+ {
+  "id": "S2-4-04",
+  "dominio": 4,
+  "q": "Uma empresa guarda documentos no S3. O padrão de acesso é desconhecido e muda sem aviso: um arquivo parado há meses pode voltar a ser muito lido. Qual classe reduz o custo sem taxas de recuperação?",
+  "options": {
+   "A": "S3 Standard-IA",
+   "B": "S3 Glacier Instant Retrieval",
+   "C": "S3 One Zone-IA",
+   "D": "S3 Intelligent-Tiering"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. Move cada objeto conforme o uso e não cobra pela leitura.",
+   "A: cobra por GB lido.",
+   "B: cobra mais por leitura e tem mínimo de 90 dias.",
+   "C: cobra por GB lido e guarda em uma só AZ."
+  ]
+ },
+ {
+  "id": "S2-4-05",
+  "dominio": 4,
+  "q": "Registros devem ser guardados por dez anos. São consultados com frequência no primeiro mês e praticamente nunca depois. Se forem pedidos, dois dias de espera são aceitáveis. Qual é a solução de menor custo?",
+  "options": {
+   "A": "Lifecycle que mova os objetos do S3 Standard para o Standard-IA após 30 dias",
+   "B": "Gravar os objetos direto no Glacier Deep Archive",
+   "C": "S3 Intelligent-Tiering sem as camadas de arquivamento",
+   "D": "Lifecycle que mova os objetos do S3 Standard para o Glacier Deep Archive após 30 dias"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. É a classe mais barata, com recuperação em até 48 horas.",
+   "A: custa bem mais ao longo de dez anos.",
+   "B: prejudica as consultas frequentes do primeiro mês.",
+   "C: mantém os objetos em camadas mais caras."
+  ]
+ },
+ {
+  "id": "S2-4-06",
+  "dominio": 4,
+  "q": "Os ambientes de desenvolvimento, em EC2 e RDS, são usados apenas das 8h às 18h em dias úteis, mas ficam ligados o tempo todo. Qual é a forma mais econômica de reduzir o gasto sem recriar os ambientes?",
+  "options": {
+   "A": "Migrar os ambientes para Dedicated Instances e consolidá-los em menos servidores",
+   "B": "Comprar Reserved Instances de três anos para os ambientes",
+   "C": "Agendar a parada e a partida das instâncias com o Instance Scheduler on AWS",
+   "D": "Ativar o detailed monitoring para achar horas ociosas"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Elimina o custo de computação fora do horário.",
+   "A: aumenta o custo.",
+   "B: paga pelas 24 horas do dia, embora o uso seja de dez.",
+   "D: mede, mas não desliga nada."
+  ]
+ },
+ {
+  "id": "S2-4-07",
+  "dominio": 4,
+  "q": "A área financeira quer receber um aviso quando a previsão indicar que o gasto do mês passará de um valor definido. Qual ferramenta usar?",
+  "options": {
+   "A": "AWS Budgets",
+   "B": "AWS Pricing Calculator",
+   "C": "AWS Trusted Advisor",
+   "D": "AWS Cost Explorer"
+  },
+  "answer": [
+   "A"
+  ],
+  "multi": false,
+  "why": [
+   "A: certa. Alerta por gasto real ou previsto.",
+   "B: estima o custo de algo que ainda será criado.",
+   "C: recomenda economias; não acompanha um orçamento.",
+   "D: mostra histórico e previsão, mas não é a ferramenta de alerta por limite."
+  ]
+ },
+ {
+  "id": "S2-4-08",
+  "dominio": 4,
+  "q": "Uma empresa quer saber quanto cada projeto gasta na AWS. Os recursos já têm a tag Projeto, mas ela não aparece no Cost Explorer. O que falta?",
+  "options": {
+   "A": "Criar uma regra do AWS Config que exija a tag em todos os recursos",
+   "B": "Ativar a tag como cost allocation tag no console de Billing",
+   "C": "Recriar os recursos com a tag preenchida",
+   "D": "Criar uma conta da AWS para cada projeto"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Tags só entram nos relatórios de custo depois de ativadas.",
+   "A: garante a presença da tag, não a exibição nos custos.",
+   "C: recriar não ativa a tag.",
+   "D: separa os custos, mas é uma mudança muito maior."
+  ]
+ },
+ {
+  "id": "S2-4-09",
+  "dominio": 4,
+  "q": "Um site estático com imagens é servido direto de um bucket do S3 para milhões de visitantes de vários países. A transferência de dados é o maior custo. O que o arquiteto deve recomendar?",
+  "options": {
+   "A": "Mover as imagens para o S3 Glacier Instant Retrieval",
+   "B": "Replicar o bucket para uma Region em cada continente e usar latency routing",
+   "C": "Servir as imagens por instâncias EC2 com Auto Scaling",
+   "D": "Distribuir o conteúdo pelo Amazon CloudFront, com o S3 como origem"
+  },
+  "answer": [
+   "D"
+  ],
+  "multi": false,
+  "why": [
+   "D: certa. A transferência do S3 para o CloudFront é gratuita, e o cache reduz os pedidos à origem.",
+   "A: acrescenta taxa por leitura, ruim para acesso frequente.",
+   "B: multiplica o armazenamento e mantém a saída pelo S3.",
+   "C: acrescenta servidores e mantém a transferência."
+  ]
+ },
+ {
+  "id": "S2-4-10",
+  "dominio": 4,
+  "q": "Um banco relacional é usado poucas horas por semana, em momentos imprevisíveis, para uma aplicação interna compatível com PostgreSQL. Qual opção minimiza o custo com pouca administração?",
+  "options": {
+   "A": "Aurora provisionado com três réplicas",
+   "B": "Aurora Serverless com capacidade mínima zero",
+   "C": "Amazon RDS Multi-AZ com Reserved Instance de três anos",
+   "D": "PostgreSQL em uma instância EC2 On-Demand sempre ligada"
+  },
+  "answer": [
+   "B"
+  ],
+  "multi": false,
+  "why": [
+   "B: certa. Ajusta a capacidade e pausa a computação quando não há uso.",
+   "A: mantém várias instâncias ligadas o tempo todo.",
+   "C: paga pelo uso contínuo e por uma cópia que o caso não pede.",
+   "D: cobra o tempo todo e exige administração."
+  ]
+ },
+ {
+  "id": "S2-4-11",
+  "dominio": 4,
+  "q": "Uma empresa suspeita que muitas instâncias EC2 estão maiores que o necessário. Qual serviço recomenda o tamanho adequado com base no uso real?",
+  "options": {
+   "A": "AWS Budgets",
+   "B": "AWS Cost and Usage Report",
+   "C": "AWS Compute Optimizer",
+   "D": "AWS Service Catalog"
+  },
+  "answer": [
+   "C"
+  ],
+  "multi": false,
+  "why": [
+   "C: certa. Analisa as métricas e sugere outros tipos e tamanhos.",
+   "A: acompanha limites de gasto.",
+   "B: traz cada linha da cobrança, sem recomendar tamanho.",
+   "D: oferece produtos aprovados para uso interno."
+  ]
+ },
+ {
+  "id": "S2-4-12",
+  "dominio": 4,
+  "q": "Uma empresa vai migrar um banco com licença por socket físico, que continuará usando na AWS. Quais afirmações estão corretas? (Escolha DUAS.)",
+  "options": {
+   "A": "Spot Instances mantêm a licença presa ao mesmo servidor físico",
+   "B": "Reservar o Dedicated Host reduz o custo em relação ao preço On-Demand",
+   "C": "Dedicated Instances mostram em qual socket cada instância roda",
+   "D": "Dedicated Hosts permitem ver e controlar os sockets e núcleos físicos usados",
+   "E": "Um spread placement group fixa a instância em um socket determinado"
+  },
+  "answer": [
+   "B",
+   "D"
+  ],
+  "multi": true,
+  "why": [
+   "B: certa. Há reservas de um e de três anos para hosts dedicados.",
+   "D: certa. É o que esse tipo de licença exige.",
+   "A: podem ser interrompidas e mudam de servidor.",
+   "C: isolam o hardware, mas não dão essa visão.",
+   "E: só garante que as instâncias fiquem em equipamentos distintos."
+  ]
+ }
+]
