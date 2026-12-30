@@ -1,0 +1,340 @@
+#!/usr/bin/python3 -I
+"""Estudo guiado para a AWS SAA-C03.
+
+  saa                  onde você está e o próximo passo
+  saa ler [N]          abre a teoria do módulo (--en, --rapido, --diagramas)
+  saa videos [N]       vídeos e curso da semana (português e inglês)
+  saa questoes [N]     questões do módulo, uma por vez, sem gabarito à vista
+  saa erros            refaz os erros que venceram (1, 7 e 21 dias)
+  saa feito [N]        conclui o módulo (saa desfazer N volta atrás)
+  saa simulado         prova de 65 questões reservadas, 130 minutos
+  saa plano            abre o plano; saa anotar [N] abre suas notas
+
+Sem N, vale o módulo atual. Numa questão: letra(s) + Enter, ? se não sabe, i troca o idioma, q sai e guarda."""
+import json, os, random, re, shutil, sys, textwrap, time
+from datetime import date, timedelta
+from pathlib import Path
+
+PT = Path(__file__).resolve().parent
+GUIA = PT.parent
+# progresso e anotações ficam fora do repositório, para nunca irem num commit
+DADOS = Path(os.environ.get('SAA_DADOS', Path.home() / '.local/share/saa-c03'))
+ESTADO = DADOS / 'progresso.json'
+ORDEM = [1, 2, 6, 3, 4, 5, 8, 7, 9, 12, 10, 11, 13, 14]
+NOMES = {1: 'Fundamentos', 2: 'IAM', 3: 'Computação', 4: 'Armazenamento', 5: 'Banco de dados', 6: 'Redes (VPC)',
+         7: 'Segurança', 8: 'Integração', 9: 'Monitoramento', 10: 'Migração', 11: 'Analytics',
+         12: 'Padrões de arquitetura', 13: 'Custos', 14: 'Prática'}
+SEMANA = {1: 1, 2: 1, 6: 2, 3: 3, 4: 4, 5: 5, 8: 6, 7: 7, 9: 7, 12: 8, 10: 8, 11: 9, 13: 9, 14: 10}
+DIAS = [1, 7, 21]
+RESERVA = 65
+EN = False  # --en ou a tecla i na questão
+
+
+def carregar_estado():
+    e = json.loads(ESTADO.read_text()) if ESTADO.is_file() else {}
+    for k, v in (('feitos', {}), ('respostas', {}), ('erros', {}), ('simulados', [])):
+        e.setdefault(k, v)
+    return e
+
+
+def salvar(e):
+    DADOS.mkdir(parents=True, exist_ok=True)
+    tmp = ESTADO.with_suffix('.tmp')
+    tmp.write_text(json.dumps(e, ensure_ascii=False, indent=1))
+    os.replace(tmp, ESTADO)
+
+
+def banco():
+    s = (GUIA / 'simulator/questions.js').read_text()
+    qs = json.JSONDecoder().raw_decode(s[s.index('['):])[0]
+    qs = {q['id']: q for q in qs}
+    for f in sorted((PT / 'questoes').glob('*.json')):
+        for i, p in json.loads(f.read_text()).items():
+            qs[i]['answer'] = p.get('answer', qs[i]['answer'])
+            qs[i]['explanation'] = p.get('explanation_en', qs[i]['explanation'])
+            qs[i]['pt'] = {'q': p['q'], 'options': p['options'], 'explanation': '\n'.join('• ' + w for w in p['why'])}
+    return qs
+
+
+def texto(q):
+    return q if EN or 'pt' not in q else q['pt']
+
+
+def mod(q):
+    return int(q['id'].split('-')[0])
+
+
+def reservadas(qs):
+    """65 fixas, proporcionais ao tamanho de cada módulo; nunca aparecem no treino."""
+    por = {}
+    for i, q in qs.items():
+        por.setdefault(mod(q), []).append(i)
+    cota = {m: len(v) * RESERVA / len(qs) for m, v in por.items()}
+    n = {m: int(c) for m, c in cota.items()}
+    for m in sorted(cota, key=lambda m: n[m] - cota[m])[:RESERVA - sum(n.values())]:
+        n[m] += 1
+    r = random.Random('saa-c03')
+    return {i for m in sorted(por) for i in r.sample(sorted(por[m]), n[m])}
+
+
+def pasta(n):
+    return next(GUIA.glob('%02d-*' % n))
+
+
+def atual(e):
+    return next((m for m in ORDEM if str(m) not in e['feitos']), 14)
+
+
+def cor(c, t):
+    return '\033[%sm%s\033[0m' % (c, t) if sys.stdout.isatty() else t
+
+
+def bloco(t, recuo=''):
+    larg = min(os.get_terminal_size().columns if sys.stdout.isatty() else 80, 96) - 2
+    for linha in t.splitlines():
+        print(textwrap.fill(linha, larg, initial_indent=recuo, subsequent_indent=recuo) if linha.strip() else '')
+
+
+def perguntar(q, rotulo):
+    """Devolve as letras, '' se não sabe ou None para sair."""
+    global EN
+    def mostrar():
+        t = texto(q)
+        print('\n' + cor('2', rotulo))
+        bloco(t['q'])
+        print()
+        for l, o in t['options'].items():
+            bloco('%s) %s' % (l, o), '  ')
+    mostrar()
+    n = len(q['answer'])
+    while True:
+        try:
+            r = input('\nResposta%s: ' % (' (%d letras)' % n if q.get('multi') else '')).strip().upper()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if r == 'Q':
+            return None
+        if r == '?':
+            return ''
+        if r == 'I':
+            if 'pt' in q:
+                EN = not EN
+                mostrar()
+            else:
+                print('Esta questão ainda não tem tradução.')
+            continue
+        r = ''.join(sorted(set(re.sub(r'[\s,;]', '', r))))
+        if r and all(c in q['options'] for c in r) and len(r) == (n if q.get('multi') else 1):
+            return r
+        print('Use as letras das opções, ? se não sabe, i troca o idioma ou q para sair.')
+
+
+def certa(q, r):
+    # alguns itens de resposta única aceitam mais de uma letra
+    return set(r) == set(q['answer']) if q.get('multi') else r in q['answer']
+
+
+def corrigir(q, r):
+    ok = certa(q, r)
+    print(cor('1;32', '\n✔ Certa') if ok else cor('1;31', '\n✘ Errada') + '. Resposta: ' + ', '.join(q['answer']))
+    bloco(texto(q).get('explanation', ''), '  ')
+    return ok
+
+
+def registrar(e, i, ok, chute=False):
+    hoje = date.today()
+    e['respostas'][i] = {'ok': ok, 'em': hoje.isoformat()}
+    if not ok or chute:
+        e['erros'][i] = {'passo': 0, 'rever': (hoje + timedelta(days=DIAS[0])).isoformat()}
+    elif i in e['erros']:
+        p = e['erros'][i]['passo'] + 1
+        if p >= len(DIAS):
+            del e['erros'][i]
+        else:
+            e['erros'][i] = {'passo': p, 'rever': (hoje + timedelta(days=DIAS[p])).isoformat()}
+    salvar(e)
+
+
+def treinar(e, qs, ids, titulo):
+    if not ids:
+        print('Nada para fazer em %s agora.' % titulo)
+        return
+    ac = 0
+    for k, i in enumerate(ids, 1):
+        r = perguntar(qs[i], '%s · %d de %d · %s' % (titulo, k, len(ids), i))
+        if r is None:
+            print('Parou. O que respondeu está guardado.')
+            return
+        ok = corrigir(qs[i], r) if r else (corrigir(qs[i], r), False)[1]
+        chute = False
+        if ok:
+            try:
+                chute = input('\nEnter segue · c se foi chute: ').strip().lower() == 'c'
+            except (EOFError, KeyboardInterrupt):
+                print()
+        else:
+            try:
+                input('\nEnter segue ')
+            except (EOFError, KeyboardInterrupt):
+                print()
+        registrar(e, i, ok, chute)
+        ac += ok
+    print('\n%s: %d de %d (%d%%)' % (titulo, ac, len(ids), 100 * ac // len(ids)))
+
+
+def simulado(e, qs, res):
+    if e['simulados']:
+        print('Atenção: você já viu estas 65 questões; a nota agora vale menos.')
+    ids = sorted(res)
+    random.shuffle(ids)
+    ini, resp = time.time(), {}
+    print('65 questões, 130 minutos. O gabarito só sai no fim. Se sair antes, nada é gravado.')
+    for k, i in enumerate(ids, 1):
+        falta = 130 - (time.time() - ini) / 60
+        if falta <= 0:
+            print('\nTempo esgotado; o resto conta como erro.')
+            break
+        r = perguntar(qs[i], '%d de 65 · faltam %d min' % (k, falta))
+        if r is None:
+            print('Simulado cancelado, nada gravado.')
+            return
+        resp[i] = r
+    por = {}
+    for i in ids:
+        ok = certa(qs[i], resp.get(i, '')) if resp.get(i) else False
+        por.setdefault(mod(qs[i]), []).append(ok)
+        registrar(e, i, ok)
+    ac = sum(map(sum, por.values()))
+    e['simulados'].append({'em': date.today().isoformat(), 'acertos': ac, 'min': round((time.time() - ini) / 60)})
+    salvar(e)
+    print('\nResultado: %d de 65 (%d%%). Meta: 80%% ou mais.' % (ac, 100 * ac // 65))
+    for m in sorted(por, key=lambda m: sum(por[m]) / len(por[m])):
+        print('  %-24s %d de %d' % (NOMES[m], sum(por[m]), len(por[m])))
+    print('Os erros entraram na revisão (saa erros), com explicação.')
+
+
+def painel(e, qs, res):
+    hoje = date.today().isoformat()
+    a = atual(e)
+    print(cor('1', 'AWS SAA-C03') + ' · %d de 14 módulos concluídos\n' % len(e['feitos']))
+    for m in ORDEM:
+        ids = [i for i in qs if mod(qs[i]) == m and i not in res]
+        f = [i for i in ids if i in e['respostas']]
+        ok = sum(e['respostas'][i]['ok'] for i in f)
+        print('%s Semana %-2d  %02d %-23s questões %2d/%-2d%s' % (
+            '✔' if str(m) in e['feitos'] else '▶' if m == a else ' ', SEMANA[m], m, NOMES[m], len(f), len(ids),
+            ' · %d%% certas' % (100 * ok // len(f)) if f else ''))
+    v = sum(x['rever'] <= hoje for x in e['erros'].values())
+    print('\nErros na fila: %d (%d para hoje)' % (len(e['erros']), v))
+    for s in e['simulados']:
+        print('Simulado de %s: %d de 65' % (s['em'], s['acertos']))
+    if v:
+        print('Próximo passo: saa erros')
+    elif len(e['feitos']) == 14:
+        print('Próximo passo: saa simulado')
+    else:
+        falta = [i for i in qs if mod(qs[i]) == a and i not in res and i not in e['respostas']]
+        print('Próximo passo: %s' % ('saa ler, depois saa questoes' if falta else 'saa feito'))
+
+
+def para_tela(md, larg):
+    """O glow corta tabela larga com "…": as que não cabem viram lista. De link interno fica só o texto."""
+    md = re.sub(r'(?<!!)\[([^\]]+)\]\((?!https?:|mailto:)[^)]+\)', r'\1', md)
+    linhas, sai, i, codigo = md.splitlines(), [], 0, False
+    while i < len(linhas):
+        l = linhas[i]
+        codigo ^= l.lstrip().startswith(('```', '~~~'))
+        if codigo or not l.startswith('|') or i + 1 == len(linhas) or not re.match(r'\|[\s:|-]+$', linhas[i + 1]):
+            sai.append(l)
+            i += 1
+            continue
+        tab = []
+        while i < len(linhas) and linhas[i].startswith('|'):
+            tab.append([c.strip() for c in linhas[i].strip().strip('|').split('|')])
+            i += 1
+        cab, corpo = tab[0], tab[2:]
+        nu = lambda c: len(re.sub(r'\*\*|`|[\[\]()]', '', c)) + 2 * c.count('`')
+        if sum(max(nu(r[k]) if k < len(r) else 0 for r in [cab] + corpo) + 3 for k in range(len(cab))) <= larg:
+            sai += ['| ' + ' | '.join(r) + ' |' for r in tab]
+            continue
+        for r in corpo:
+            sai += ['', '- ' + (r[0] if '**' in r[0] else '**%s**' % r[0])]
+            sai += ['    - ' + (h + ': ' if h else '') + c for h, c in zip(cab[1:], r[1:]) if c]
+        sai.append('')
+    return '\n'.join(sai) + '\n'
+
+
+def ver(arq):
+    larg = min(os.get_terminal_size().columns if sys.stdout.isatty() else 80, 100)
+    d = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'saa'
+    d.mkdir(parents=True, exist_ok=True)
+    tela = d / ('%s-%d.md' % ('-'.join(arq.relative_to(GUIA).with_suffix('').parts), larg))
+    tela.write_text(para_tela(arq.read_text(), larg - 6))
+    if not sys.stdout.isatty():
+        print(tela.read_text())
+        return sys.exit()
+    if not shutil.which('glow'):  # sem o glow, abre o texto puro
+        os.execvp('less', ['less', str(tela)])
+    os.execvp('glow', ['glow', '-p', '-w', str(larg - 4), str(tela)])
+
+
+def main():
+    global EN
+    args = sys.argv[1:]
+    cmd = args.pop(0) if args else 'painel'
+    if cmd in ('-h', '--help', 'ajuda'):
+        print(__doc__)
+        return
+    opc = [a for a in args if a.startswith('--')]
+    nums = [a for a in args if not a.startswith('--')]
+    EN = '--en' in opc
+    if len(nums) > 1 or any(not a.isdigit() or int(a) not in NOMES for a in nums):
+        sys.exit('informe um módulo de 1 a 14')
+    e, qs = carregar_estado(), banco()
+    res = reservadas(qs)
+    n = int(nums[0]) if nums else atual(e)
+    if cmd == 'painel':
+        painel(e, qs, res)
+    elif cmd == 'plano':
+        ver(PT / 'PLANO.md')
+    elif cmd == 'videos':
+        s = (PT / 'VIDEOS.md').read_text().split('\n## ')
+        print(next(x for x in s if x.startswith('Semana %d:' % SEMANA[n])).strip())
+        print('\nCursos completos e Coursera: pt-br/VIDEOS.md')
+    elif cmd == 'ler':
+        pt = PT / pasta(n).name / 'README.md'
+        if not opc and pt.is_file():
+            ver(pt)
+        ver(pasta(n) / ('FAST-LEARN.md' if '--rapido' in opc else 'DIAGRAMS.md' if '--diagramas' in opc else 'README.md'))
+    elif cmd == 'questoes':
+        ids = [i for i in qs if mod(qs[i]) == n and i not in res and i not in e['respostas']]
+        treinar(e, qs, ids, NOMES[n])
+    elif cmd == 'erros':
+        hoje = date.today().isoformat()
+        treinar(e, qs, [i for i, x in e['erros'].items() if x['rever'] <= hoje], 'Revisão de erros')
+    elif cmd in ('feito', 'desfazer'):
+        if cmd == 'desfazer' and not nums:
+            sys.exit('diga qual módulo desfazer')
+        if cmd == 'feito':
+            e['feitos'][str(n)] = date.today().isoformat()
+        else:
+            e['feitos'].pop(str(n), None)
+        salvar(e)
+        painel(e, qs, res)
+    elif cmd == 'simulado':
+        simulado(e, qs, res)
+    elif cmd == 'anotar':
+        d = DADOS / 'notas'
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / ('%02d.md' % n)
+        if not f.exists():
+            f.write_text('# %02d · %s\n\n## Em minhas palavras\n\n## Quando usar um e não o outro\n\n## Dúvidas\n' % (n, NOMES[n]))
+        ed = os.environ.get('EDITOR', 'nano').split()
+        os.execvp(ed[0], ed + [str(f)])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    main()

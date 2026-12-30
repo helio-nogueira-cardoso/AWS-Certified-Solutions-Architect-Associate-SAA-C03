@@ -1,5 +1,7 @@
 # AWS Certified Solutions Architect Associate — Complete Study Guide
 
+> 🇧🇷 **[Versão em português do Brasil](pt-br/README.md)**: teoria conferida na documentação da AWS, fontes em português e inglês, plano de 10 semanas.
+
 <div align="center">
 
 ![AWS](https://img.shields.io/badge/AWS-Solutions_Architect-FF9900?style=for-the-badge&logo=amazon-aws&logoColor=white)
