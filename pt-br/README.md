@@ -58,7 +58,7 @@ Se aparecer "command not found", a pasta `~/.local/bin` não está no seu PATH. 
 | `saa` | Mostra onde você está |
 | `saa diagnostico` | 20 questões para saber por onde começar |
 | `saa videos` | Vídeos da semana |
-| `saa ler` | Teoria em português; `--en` abre a original |
+| `saa ler` | Teoria em português; `--en` abre a original, `--diagramas` lista as figuras |
 | `saa questoes` | Questões do módulo; `i` troca o idioma |
 | `saa erros` | Erros que venceram |
 | `saa revisar` | Cartões "se o enunciado diz, pense em" |
@@ -85,9 +85,11 @@ Abra um pull request com a correção e o link da documentação da AWS que a co
 
 As páginas de questões são geradas: edite `questoes/NN.json` e rode `python3 pt-br/gerar_questoes.py`.
 
+Antes de enviar, rode `python3 -m unittest discover -s pt-br/testes`. O GitHub repete esses testes em Linux, macOS e Windows, testa o simulador, desenha os diagramas e confere os links toda semana.
+
 ## O que não foi traduzido
 
-As revisões rápidas (`exam-reviews`), os guias resumidos (`docs`), os diagramas e o simulador do site continuam só em inglês.
+As revisões rápidas (`exam-reviews`) e os guias resumidos (`docs`) continuam só em inglês. Os 217 diagramas originais também: no lugar deles, os módulos 01 a 13 têm 67 diagramas novos em português, escolhidos pelo que ajuda a decidir na prova.
 
 ## Licença
 

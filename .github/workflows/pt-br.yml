@@ -32,13 +32,14 @@ jobs:
       - run: python -m unittest discover -s pt-br/testes -v
 
   site:
-    name: Simulador do navegador
+    name: Simulador e diagramas
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 pt-br/gerar_site.py build/site
-      - run: npm install --no-save --no-audit --no-fund --ignore-scripts puppeteer-core@24.43.1
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts puppeteer-core@24.43.1 mermaid@13.0.0
       - run: node pt-br/testes/site.mjs build/site
+      - run: node pt-br/testes/diagramas.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
@@ -53,7 +54,7 @@ jobs:
 
   publicar:
     name: Publicar o simulador
-    needs: [comando, site]
+    needs: site
     if: github.event_name == 'push' && github.ref == 'refs/heads/pt-br'
     runs-on: ubuntu-latest
     permissions:

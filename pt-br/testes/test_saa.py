@@ -44,7 +44,8 @@ class Comando(unittest.TestCase):
         self.assertIn('semana', self.rodar('plano').lower())
         for m in saa.ORDEM:
             self.assertGreater(len(self.rodar('ler', str(m))), 2000, m)
-        self.assertGreater(len(self.rodar('ler', '2', '--diagramas')), 2000)
+        self.assertIn('02-IAM/DIAGRAMAS.md', self.rodar('ler', '2', '--diagramas'))
+        self.assertGreater(len(self.rodar('ler', '2', '--diagramas', '--en')), 2000)
         self.rodar('naoexiste', codigo=1)
         self.rodar('ler', '15', codigo=1)
 

@@ -18,6 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 PT = Path(__file__).resolve().parent
+SITE = 'https://github.com/helio-nogueira-cardoso/AWS-Certified-Solutions-Architect-Associate-SAA-C03/blob/pt-br/pt-br'
 GUIA = PT.parent
 # progresso e anotações ficam fora do repositório, para nunca irem num commit
 DADOS = Path(os.environ.get('SAA_DADOS', Path.home() / '.local/share/saa-c03'))
@@ -414,6 +415,14 @@ def main():
         print('\nCursos completos e Coursera: pt-br/VIDEOS.md')
     elif cmd == 'ler':
         pt = PT / pasta(n).name / 'README.md'
+        if '--diagramas' in opc and '--en' not in opc:
+            f = pt.with_name('DIAGRAMAS.md')
+            if not f.is_file():
+                sys.exit('o módulo %02d não tem diagramas' % n)
+            print('Diagramas de %s:' % NOMES[n])
+            print('\n'.join('  ' + l[3:] for l in f.read_text(encoding='utf-8').splitlines() if l.startswith('## ')))
+            print('\nAs figuras aparecem no navegador:\n%s/%s/DIAGRAMAS.md' % (SITE, pasta(n).name))
+            return
         if not opc and pt.is_file():
             ver(pt)
         ver(pasta(n) / ('FAST-LEARN.md' if '--rapido' in opc else 'DIAGRAMS.md' if '--diagramas' in opc else 'README.md'))
