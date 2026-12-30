@@ -1,0 +1,212 @@
+{
+ "08-1": {
+  "q": "Microsserviços precisam de comunicação assíncrona em que vários serviços processem a mesma mensagem de forma independente. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Fila SQS Standard",
+   "B": "Amazon SNS",
+   "C": "Amazon Kinesis Data Streams",
+   "D": "AWS Step Functions"
+  },
+  "why": [
+   "Uma mensagem para vários assinantes: SNS (pub/sub).",
+   "A: cada mensagem da fila é processada por um consumidor.",
+   "C: permite vários leitores, mas é para fluxo contínuo de dados."
+  ]
+ },
+ "08-2": {
+  "q": "Uma aplicação precisa desacoplar componentes com uma fila. As mensagens devem ser processadas exatamente uma vez e em ordem estrita. O que usar?",
+  "options": {
+   "A": "SQS Standard",
+   "B": "SQS FIFO",
+   "C": "Amazon SNS",
+   "D": "Amazon Kinesis Data Streams"
+  },
+  "why": [
+   "FIFO garante ordem (por *message group*) e elimina duplicatas.",
+   "A: pode duplicar e trocar a ordem."
+  ]
+ },
+ "08-3": {
+  "q": "Uma aplicação serverless precisa processar em tempo real dados de milhares de dispositivos IoT, um envio por segundo cada. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Amazon SQS",
+   "B": "Amazon SNS",
+   "C": "Amazon Kinesis Data Streams",
+   "D": "Amazon MQ"
+  },
+  "why": [
+   "Fluxo contínuo, tempo real e ordem por dispositivo: Kinesis Data Streams."
+  ]
+ },
+ "08-4": {
+  "q": "Uma mensagem do SNS aciona várias filas SQS, uma por serviço. Como se chama essa arquitetura?",
+  "options": {
+   "A": "SQS Message Chaining",
+   "B": "Fan-out de SNS para SQS",
+   "C": "Kinesis Fan-out",
+   "D": "EventBridge Routing"
+  },
+  "why": [
+   "Fan-out: publique uma vez, e cada fila recebe a sua cópia.",
+   "Cada serviço processa no próprio ritmo, e nada se perde se um deles cair."
+  ]
+ },
+ "08-5": {
+  "q": "Um fluxo serverless precisa coordenar várias funções Lambda, com condições, execução paralela e tratamento de erros. Qual serviço usar?",
+  "options": {
+   "A": "Várias filas SQS",
+   "B": "SNS com filtro de mensagens",
+   "C": "AWS Step Functions",
+   "D": "Amazon EventBridge"
+  },
+  "why": [
+   "Estados Choice, Parallel, Retry e Catch fazem exatamente isso."
+  ]
+ },
+ "08-6": {
+  "q": "Uma aplicação precisa carregar dados de streaming no S3, no Redshift e no OpenSearch com o mínimo de código. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Kinesis Data Streams com consumidores próprios",
+   "B": "Amazon Data Firehose",
+   "C": "Lambda acionada pelo Kinesis",
+   "D": "SQS com Lambda"
+  },
+  "why": [
+   "O Firehose entrega nesses destinos sem código. Seu nome antigo é Kinesis Data Firehose.",
+   "A, C e D: você escreve e mantém o consumidor."
+  ]
+ },
+ "08-7": {
+  "q": "Uma empresa quer encaminhar eventos de vários serviços da AWS para destinos diferentes, conforme o conteúdo. Qual serviço centraliza isso?",
+  "options": {
+   "A": "Amazon SNS",
+   "B": "Amazon SQS",
+   "C": "Amazon EventBridge",
+   "D": "AWS Step Functions"
+  },
+  "why": [
+   "O EventBridge recebe eventos da AWS, de SaaS e seus, e regras filtram pelo conteúdo."
+  ]
+ },
+ "08-8": {
+  "q": "Uma aplicação legada usa a API JMS (Java Message Service). Qual é a MELHOR migração, com o mínimo de mudança no código?",
+  "options": {
+   "A": "Amazon SQS",
+   "B": "Amazon SNS",
+   "C": "Amazon MQ",
+   "D": "Reescrever com Kinesis"
+  },
+  "why": [
+   "Amazon MQ é ActiveMQ ou RabbitMQ gerenciado, com protocolos abertos: JMS, AMQP, MQTT, STOMP.",
+   "A e B: exigem mudar o código."
+  ],
+  "simulado": true
+ },
+ "08-9": {
+  "q": "Uma aplicação publica métricas próprias no CloudWatch, e elas devem acionar respostas automáticas. Qual é a MELHOR abordagem?",
+  "options": {
+   "A": "Consultar a API do CloudWatch de tempos em tempos",
+   "B": "Usar alarmes do CloudWatch com SNS",
+   "C": "Usar uma regra do EventBridge para eventos do CloudWatch",
+   "D": "Usar uma Lambda para verificar as métricas"
+  },
+  "why": [
+   "O alarme observa a métrica e avisa o SNS, que aciona e-mail, Lambda ou fila.",
+   "C: também dá para reagir à mudança de estado do alarme, mas o alarme continua necessário."
+  ],
+  "simulado": true
+ },
+ "08-10": {
+  "q": "Uma empresa quer que o API Gateway acione funções Lambda diferentes conforme o caminho da URL. Que recurso permite isso?",
+  "options": {
+   "A": "Stages",
+   "B": "Methods",
+   "C": "Resources com integração Lambda",
+   "D": "Authorizers"
+  },
+  "why": [
+   "Cada resource é um caminho (/pedidos, /clientes) com sua própria integração.",
+   "A: ambientes, como dev e prod. B: verbos HTTP. D: autenticação."
+  ],
+  "simulado": true
+ },
+ "08-41": {
+  "q": "Uma empresa de SaaS precisa automatizar a transferência de dados do Salesforce para o S3, com serviço gerenciado e pouco código. Qual usar?",
+  "options": {
+   "A": "Amazon AppFlow",
+   "B": "AWS Glue",
+   "C": "Amazon Kinesis Data Firehose",
+   "D": "AWS DataSync"
+  },
+  "why": [
+   "Dados entre um SaaS e a AWS, sem código: AppFlow.",
+   "D: move arquivos entre armazenamentos."
+  ]
+ },
+ "08-42": {
+  "q": "Uma equipe constrói uma API GraphQL para um aplicativo móvel e quer gerenciar o mínimo de backend. Qual serviço usar?",
+  "options": {
+   "A": "AWS AppSync",
+   "B": "Amazon API Gateway",
+   "C": "AWS Lambda",
+   "D": "Amazon Cognito"
+  },
+  "why": [
+   "GraphQL: AppSync, com dados em tempo real.",
+   "B: REST, HTTP e WebSocket."
+  ]
+ },
+ "08-43": {
+  "q": "Uma empresa precisa rodar contêineres em servidores próprios e gerenciá-los com serviços da AWS. Que solução usar?",
+  "options": {
+   "A": "Amazon ECS Anywhere",
+   "B": "Amazon EKS Anywhere",
+   "C": "AWS Outposts",
+   "D": "AWS Fargate"
+  },
+  "why": [
+   "No ECS Anywhere, os seus servidores entram em um cluster cujo control plane fica na AWS.",
+   "B: é para Kubernetes, e o cluster roda com você.",
+   "C: exige hardware da AWS. D: roda na AWS."
+  ]
+ },
+ "08-44": {
+  "q": "Uma equipe quer testar o aplicativo em muitos aparelhos reais, na nuvem. Qual serviço usar?",
+  "options": {
+   "A": "AWS Device Farm",
+   "B": "AWS Amplify",
+   "C": "Amazon Pinpoint",
+   "D": "Amazon API Gateway"
+  },
+  "why": [
+   "Device Farm: celulares e navegadores reais para teste."
+  ]
+ },
+ "08-45": {
+  "q": "Uma equipe de marketing quer enviar push, e-mail e SMS segmentados pelo comportamento dos usuários no aplicativo. Qual serviço usar?",
+  "options": {
+   "A": "Amazon Pinpoint",
+   "B": "Amazon SNS",
+   "C": "AWS Amplify",
+   "D": "Amazon SQS"
+  },
+  "why": [
+   "**Questão histórica:** o suporte ao Pinpoint terminou em 30/10/2026, e ele não está na lista oficial da prova.",
+   "Entre as opções, só ele tinha segmentação e campanhas. O SNS envia, mas não segmenta por comportamento."
+  ],
+  "simulado": true
+ },
+ "08-46": {
+  "q": "Uma empresa precisa integrar cargas Apache Kafka à AWS. Qual serviço oferece Kafka gerenciado e altamente disponível?",
+  "options": {
+   "A": "Amazon MSK",
+   "B": "Amazon Kinesis Data Streams",
+   "C": "Amazon SQS",
+   "D": "AWS Glue Streaming"
+  },
+  "why": [
+   "Kafka: Amazon MSK.",
+   "B: parecido na ideia, mas com outra API."
+  ]
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "10-1": {
+  "q": "Uma empresa quer migrar rapidamente uma aplicação grande, em máquinas virtuais, com o mínimo de mudanças e em até 2 semanas. Qual estratégia usar?",
+  "options": {
+   "A": "Refatorar para Lambda e DynamoDB",
+   "B": "Rehost (lift and shift) com o AWS Application Migration Service",
+   "C": "Repurchase, trocando por um SaaS",
+   "D": "Replatform para contêineres no ECS"
+  },
+  "why": [
+   "Rápido e sem mudanças: rehost. O MGN replica os discos e reduz a parada na virada."
+  ],
+  "simulado": true
+ },
+ "10-2": {
+  "q": "É preciso migrar 50 TB de um servidor NFS local para o S3, com uma conexão de 100 Mbps. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "AWS DataSync",
+   "B": "AWS Snowball",
+   "C": "AWS Direct Connect",
+   "D": "AWS Transfer Family"
+  },
+  "why": [
+   "Faça a conta: 50 TB × 8 ÷ 100 Mbps = 4 milhões de segundos, cerca de **46 dias** com o link cheio.",
+   "C: instalar leva semanas. A: usaria o mesmo link.",
+   "**Atenção:** o Snowball não aceita clientes novos desde 07/11/2025, mas a família Snow continua na lista da prova. A AWS indica DataSync, Data Transfer Terminal ou parceiros."
+  ]
+ },
+ "10-3": {
+  "q": "Uma empresa quer migrar um Oracle para Aurora PostgreSQL. Esquemas e stored procedures precisam ser convertidos. O que usar?",
+  "options": {
+   "A": "Só o AWS DMS",
+   "B": "Só o AWS SCT",
+   "C": "AWS SCT para converter o esquema e AWS DMS para migrar os dados",
+   "D": "AWS DataSync"
+  },
+  "why": [
+   "Motores diferentes: converta o esquema (SCT ou DMS Schema Conversion) e depois migre os dados (DMS).",
+   "Mesmo motor: não precisa converter."
+  ]
+ },
+ "10-4": {
+  "q": "Uma empresa precisa replicar continuamente um MySQL local para o RDS for MySQL, com a origem funcionando. Qual serviço usar?",
+  "options": {
+   "A": "AWS DataSync",
+   "B": "AWS DMS com CDC",
+   "C": "AWS Snowball Edge",
+   "D": "S3 Transfer Acceleration"
+  },
+  "why": [
+   "CDC (change data capture) replica as mudanças enquanto a origem trabalha."
+  ]
+ },
+ "10-5": {
+  "q": "É preciso transferir dados todos os dias do Amazon EFS em us-east-1 para o S3 em us-west-2. Qual serviço agenda isso?",
+  "options": {
+   "A": "AWS DataSync",
+   "B": "AWS Snow Family",
+   "C": "AWS Transfer Family",
+   "D": "S3 Cross-Region Replication"
+  },
+  "why": [
+   "O DataSync copia entre serviços de armazenamento e tem agendamento próprio.",
+   "D: só de S3 para S3."
+  ]
+ },
+ "10-6": {
+  "q": "Uma aplicação legada usa uma versão específica de sistema operacional e drivers próprios. A empresa quer mudar o mínimo. Qual estratégia é a MAIS adequada?",
+  "options": {
+   "A": "Refatorar para serverless",
+   "B": "Replatform para serviços gerenciados",
+   "C": "Rehost para o EC2",
+   "D": "Repurchase de um SaaS"
+  },
+  "why": [
+   "O EC2 dá controle do sistema operacional e dos drivers."
+  ]
+ },
+ "10-7": {
+  "q": "Uma organização quer acompanhar a migração de 200 aplicações em várias contas e Regions. Qual serviço dá visão central?",
+  "options": {
+   "A": "Amazon CloudWatch",
+   "B": "AWS Migration Hub",
+   "C": "AWS Systems Manager",
+   "D": "AWS Config"
+  },
+  "why": [
+   "É o papel do Migration Hub.",
+   "**Atenção:** não aceita clientes novos desde 07/11/2025 e será encerrado em 31/03/2027. O substituto é o AWS Transform. O Migration Hub não está na lista oficial da prova."
+  ],
+  "simulado": true
+ },
+ "10-8": {
+  "q": "É preciso migrar dados de um cluster HDFS local para o S3, criptografados em trânsito. Qual serviço usar?",
+  "options": {
+   "A": "AWS Snowball",
+   "B": "AWS DataSync",
+   "C": "AWS Direct Connect",
+   "D": "AWS Storage Gateway"
+  },
+  "why": [
+   "O DataSync lê HDFS, NFS, SMB e armazenamento de objetos, e usa TLS.",
+   "C: não criptografa por padrão."
+  ]
+ },
+ "10-9": {
+  "q": "Uma migração com AWS DMS tem transações grandes e deve afetar pouco a origem. Como dimensionar a replication instance?",
+  "options": {
+   "A": "Usar a menor, para economizar",
+   "B": "Escolher conforme a carga da origem e o volume de dados",
+   "C": "Usar sempre a maior",
+   "D": "O tamanho não afeta o desempenho"
+  },
+  "why": [
+   "Transações grandes ocupam memória e disco da replication instance. Subdimensionada, ela atrasa a replicação."
+  ]
+ },
+ "10-10": {
+  "q": "Uma empresa quer migrar um SQL Server local, com pouca gestão e mantendo a compatibilidade. Que destino escolher?",
+  "options": {
+   "A": "Amazon RDS for SQL Server",
+   "B": "SQL Server no EC2",
+   "C": "Amazon Aurora PostgreSQL",
+   "D": "Amazon DynamoDB"
+  },
+  "why": [
+   "Mesmo motor, e a AWS cuida de backup, patch e failover: é um replatform.",
+   "B: compatível, mas você administra tudo."
+  ]
+ },
+ "10-11": {
+  "q": "Em uma migração com DMS, que tipo de tarefa faz a carga inicial e depois replica as mudanças?",
+  "options": {
+   "A": "Só Full Load",
+   "B": "Só CDC",
+   "C": "Full Load + CDC",
+   "D": "Várias tarefas Full Load"
+  },
+  "why": [
+   "É o padrão para migrar com pouca parada: carrega tudo e segue sincronizando até a virada."
+  ]
+ },
+ "10-12": {
+  "q": "Uma empresa tem 500 TB para migrar. O link é de 1 Gbps, mas não pode ser usado por inteiro. Qual solução é a MAIS econômica?",
+  "options": {
+   "A": "DataSync com limite de banda",
+   "B": "Vários dispositivos AWS Snowball",
+   "C": "Aumentar o link para 10 Gbps",
+   "D": "Direct Connect de 10 Gbps"
+  },
+  "why": [
+   "Mesmo com o link inteiro, seriam uns 46 dias.",
+   "**Atenção:** o Snowball não aceita clientes novos desde 07/11/2025, mas continua na lista da prova."
+  ]
+ },
+ "10-13": {
+  "q": "Uma empresa quer migrar um compartilhamento SMB para a AWS e continuar usando SMB. Que solução implementar?",
+  "options": {
+   "A": "DataSync para o S3 e depois S3 File Gateway",
+   "B": "DataSync para o FSx for Windows File Server",
+   "C": "Snowball para o EFS",
+   "D": "Storage Gateway Volume Gateway"
+  },
+  "why": [
+   "FSx for Windows fala SMB e aceita permissões do Windows e Active Directory.",
+   "C: EFS é NFS. A: funciona, com um gateway a mais para manter."
+  ]
+ },
+ "10-14": {
+  "q": "Uma migração com DMS precisa de dados criptografados em trânsito e em repouso. Como fazer?",
+  "options": {
+   "A": "O DMS não aceita criptografia",
+   "B": "Ativar SSL/TLS nas conexões e usar RDS criptografado",
+   "C": "Usar VPN em todas as conexões",
+   "D": "A criptografia é automática e não pode ser configurada"
+  },
+  "why": [
+   "Em trânsito: SSL/TLS nos endpoints. Em repouso: KMS no RDS e na replication instance."
+  ]
+ },
+ "10-15": {
+  "q": "Uma tarefa do DataSync deve rodar todo dia às 2h UTC. Como configurar?",
+  "options": {
+   "A": "O DataSync não tem agendamento",
+   "B": "Usar o agendamento do próprio DataSync",
+   "C": "Usar o EventBridge para acionar a tarefa",
+   "D": "Usar Lambda com cron"
+  },
+  "why": [
+   "O agendamento já vem no serviço, com intervalo mínimo de 1 hora.",
+   "C e D funcionam, mas são trabalho desnecessário."
+  ]
+ },
+ "10-16": {
+  "q": "Uma empresa quer desligar aplicações legadas que ninguém usa. Que estratégia de migração é essa?",
+  "options": {
+   "A": "Rehost",
+   "B": "Replatform",
+   "C": "Retire",
+   "D": "Retain"
+  },
+  "why": [
+   "Retire: desligar. Retain: manter onde está, por enquanto."
+  ]
+ },
+ "10-17": {
+  "q": "A replication instance do DMS está na mesma VPC do RDS de destino, mas não conecta. Qual é a causa MAIS provável?",
+  "options": {
+   "A": "A replication instance é pequena demais",
+   "B": "O security group do RDS não permite entrada a partir dela",
+   "C": "O DMS não aceita RDS como destino",
+   "D": "É preciso desativar o SSL no RDS"
+  },
+  "why": [
+   "Mesma VPC não libera acesso: o security group do banco precisa aceitar a origem na porta do motor."
+  ],
+  "simulado": true
+ },
+ "10-18": {
+  "q": "Uma empresa planeja uma migração grande e precisa avaliar o ambiente, planejar e acompanhar o progresso. O que oferece isso?",
+  "options": {
+   "A": "AWS Migration Hub",
+   "B": "AWS Application Discovery Service",
+   "C": "Migration Hub e Application Discovery Service",
+   "D": "AWS CloudEndure"
+  },
+  "why": [
+   "Discovery levanta servidores e dependências; o Migration Hub acompanha.",
+   "**Atenção:** os dois serão encerrados em 31/03/2027. O substituto é o AWS Transform. Só o Discovery Service está na lista da prova."
+  ]
+ },
+ "10-19": {
+  "q": "Uma empresa usa o DataSync e precisa confirmar que os arquivos são idênticos na origem e no destino. O que garante isso?",
+  "options": {
+   "A": "O DataSync não verifica dados",
+   "B": "A verificação de integridade embutida",
+   "C": "Comparação manual de MD5",
+   "D": "Acompanhar pelo CloudWatch"
+  },
+  "why": [
+   "O DataSync compara checksums durante a transferência e pode verificar tudo no final."
+  ],
+  "simulado": true
+ },
+ "10-20": {
+  "q": "Uma organização migra para a AWS e transforma um monólito em microsserviços. Que estratégia é essa?",
+  "options": {
+   "A": "Rehost",
+   "B": "Replatform",
+   "C": "Refactor/Re-architect",
+   "D": "Repurchase"
+  },
+  "why": [
+   "Mudar a arquitetura: refactor. Pequenos ajustes, sem mudar o núcleo: replatform."
+  ]
+ }
+}

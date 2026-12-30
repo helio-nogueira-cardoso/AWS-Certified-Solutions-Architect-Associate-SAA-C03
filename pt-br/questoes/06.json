@@ -1,0 +1,296 @@
+{
+ "06-1": {
+  "q": "Uma empresa quer criar uma rede isolada na AWS para iniciar seus recursos. Qual serviço usar?",
+  "options": {
+   "A": "AWS Direct Connect",
+   "B": "Amazon VPC",
+   "C": "AWS Transit Gateway",
+   "D": "Amazon Route 53"
+  },
+  "why": [
+   "A VPC é a sua rede virtual isolada: você define faixas de IP, sub-redes, rotas e gateways.",
+   "A liga o data center à AWS. C liga redes. D é DNS."
+  ]
+ },
+ "06-2": {
+  "q": "Instâncias EC2 em uma sub-rede privada precisam baixar atualizações da internet, mas NÃO podem ser acessadas diretamente de fora. O que configurar?",
+  "options": {
+   "A": "Internet Gateway",
+   "B": "NAT Gateway",
+   "C": "Virtual Private Gateway",
+   "D": "VPC Peering"
+  },
+  "why": [
+   "O NAT gateway permite só conexões iniciadas de dentro. Ele fica em uma sub-rede pública.",
+   "A: o IGW sozinho exige IP público na instância.",
+   "C é para VPN. D liga duas VPCs.",
+   "Só para IPv6, o equivalente é o egress-only internet gateway."
+  ]
+ },
+ "06-3": {
+  "q": "Uma empresa tem uma VPC com CIDR 10.0.0.0/16 e vai dividi-la em sub-redes. Quantos endereços IP ficam disponíveis em uma sub-rede /24?",
+  "options": {
+   "A": "128",
+   "B": "256",
+   "C": "251",
+   "D": "254"
+  },
+  "why": [
+   "Uma /24 tem 256 endereços. A AWS reserva 5 em cada sub-rede: os 4 primeiros e o último.",
+   "D é a conta das redes tradicionais, que reservam 2."
+  ]
+ },
+ "06-4": {
+  "q": "Uma aplicação em uma VPC precisa se conectar ao S3 e ao DynamoDB sem passar pela internet. O que configurar?",
+  "options": {
+   "A": "NAT Gateway",
+   "B": "Internet Gateway",
+   "C": "VPC Endpoint",
+   "D": "Conexão VPN"
+  },
+  "why": [
+   "Para S3 e DynamoDB existe o gateway endpoint, sem custo adicional.",
+   "Para os demais serviços, use interface endpoints (AWS PrivateLink), que são pagos.",
+   "A e B usam o caminho dos endpoints públicos."
+  ],
+  "simulado": true
+ },
+ "06-5": {
+  "q": "Uma empresa quer ligar seu data center à AWS com uma conexão de rede dedicada e privada. Qual serviço usar?",
+  "options": {
+   "A": "AWS VPN",
+   "B": "AWS Direct Connect",
+   "C": "Internet Gateway",
+   "D": "VPC Peering"
+  },
+  "why": [
+   "\"Dedicada\" e \"privada\" apontam para o Direct Connect.",
+   "Ele não criptografa por padrão: use VPN por cima ou MACsec.",
+   "A: a VPN criptografa, mas passa pela internet."
+  ]
+ },
+ "06-6": {
+  "q": "Uma empresa precisa rotear tráfego entre várias VPCs de contas diferentes. Qual é a solução MAIS escalável?",
+  "options": {
+   "A": "VPC Peering entre todas as VPCs",
+   "B": "AWS Transit Gateway",
+   "C": "Várias conexões VPN",
+   "D": "Internet Gateway"
+  },
+  "why": [
+   "O Transit Gateway é um ponto central: cada VPC se liga uma vez.",
+   "A: o peering não é transitivo. Com 10 VPCs, seriam 45 conexões."
+  ]
+ },
+ "06-7": {
+  "q": "Uma aplicação precisa resolver nomes de domínio. Qual servidor DNS usar em uma VPC?",
+  "options": {
+   "A": "Servidor DNS próprio em EC2",
+   "B": "O DNS da AWS, no endereço .2",
+   "C": "O Route 53 Resolver",
+   "D": "B e C"
+  },
+  "why": [
+   "São a mesma coisa: o Route 53 Resolver responde no endereço base da VPC mais dois (em 10.0.0.0/16, 10.0.0.2).",
+   "A: possível, mas dá mais trabalho."
+  ]
+ },
+ "06-8": {
+  "q": "Uma empresa quer proteger a aplicação web contra ataques DDoS e filtrar tráfego malicioso. Quais serviços usar? (Escolha DOIS)",
+  "options": {
+   "A": "AWS WAF",
+   "B": "AWS Shield",
+   "C": "Security Groups",
+   "D": "Amazon GuardDuty",
+   "E": "Network ACLs"
+  },
+  "why": [
+   "Shield trata DDoS. WAF filtra requisições HTTP, como SQL injection e XSS.",
+   "D: o GuardDuty detecta, não bloqueia.",
+   "C e E: filtram por IP e porta, sem olhar o conteúdo."
+  ]
+ },
+ "06-9": {
+  "q": "Uma aplicação distribui tráfego entre instâncias EC2 em várias AZs. As instâncias falham nos health checks de vez em quando. O que configurar?",
+  "options": {
+   "A": "Aumentar o intervalo do health check",
+   "B": "Ajustar o limite de falhas (unhealthy threshold)",
+   "C": "Usar o health check grace period",
+   "D": "Desativar os health checks"
+  },
+  "why": [
+   "O unhealthy threshold define quantas falhas seguidas tiram a instância do ar. Aumentá-lo tolera falhas passageiras.",
+   "C: vale só para instâncias recém-criadas.",
+   "D: mandaria tráfego para instâncias com defeito.",
+   "Na prática, investigue também por que elas falham."
+  ]
+ },
+ "06-10": {
+  "q": "Uma empresa quer rotear o tráfego conforme a localização geográfica dos usuários. Qual política do Route 53 usar?",
+  "options": {
+   "A": "Simple Routing",
+   "B": "Weighted Routing",
+   "C": "Geolocation Routing",
+   "D": "Latency-based Routing"
+  },
+  "why": [
+   "Geolocation decide pelo continente, país ou estado do usuário.",
+   "D: escolhe a menor latência, que nem sempre é a Region mais próxima.",
+   "Para deslocar a fronteira entre Regions com um ajuste (bias), é geoproximity."
+  ]
+ },
+ "06-11": {
+  "q": "Um security group permite entrada na porta 443 a partir de 0.0.0.0/0. Que regra de saída é necessária para as respostas?",
+  "options": {
+   "A": "Permitir saída na 443 para 0.0.0.0/0",
+   "B": "Permitir saída nas portas efêmeras",
+   "C": "Nenhuma regra de saída",
+   "D": "Permitir toda a saída"
+  },
+  "why": [
+   "O security group é stateful: a resposta a uma conexão permitida sai automaticamente.",
+   "B valeria para uma network ACL, que é stateless."
+  ]
+ },
+ "06-12": {
+  "q": "Uma empresa precisa impedir que endereços IP específicos acessem a aplicação. Qual é a solução MAIS adequada?",
+  "options": {
+   "A": "Regras Deny no security group",
+   "B": "Regras Deny na network ACL",
+   "C": "Regras de IP set no AWS WAF",
+   "D": "Filtro de DNS no Route 53"
+  },
+  "why": [
+   "A network ACL aceita Deny e bloqueia na entrada da sub-rede.",
+   "A: security group não tem Deny.",
+   "**Cuidado com o enunciado:** se houver CloudFront ou ALB na frente, a sub-rede das instâncias vê o IP do proxy, não o do cliente. Aí a resposta é C, o WAF."
+  ]
+ },
+ "06-13": {
+  "q": "Uma empresa tem recursos em duas VPCs na mesma Region e quer que conversem de forma privada. O que configurar?",
+  "options": {
+   "A": "Internet Gateway",
+   "B": "VPC Peering",
+   "C": "AWS Transit Gateway",
+   "D": "Conexão VPN"
+  },
+  "why": [
+   "Para duas VPCs, o peering é o mais simples e não cobra por hora.",
+   "C: funciona, mas só compensa com muitas VPCs.",
+   "Os CIDRs não podem se sobrepor, e as rotas precisam ser criadas dos dois lados."
+  ]
+ },
+ "06-14": {
+  "q": "Uma aplicação em EC2 precisa manter cada cliente na mesma instância, para preservar a sessão. Que recurso do load balancer ativar?",
+  "options": {
+   "A": "Cross-Zone Load Balancing",
+   "B": "Connection Draining",
+   "C": "Sticky Sessions",
+   "D": "Health Checks"
+  },
+  "why": [
+   "Sticky sessions usam um cookie para prender o cliente ao mesmo destino.",
+   "B: termina as conexões em andamento antes de retirar uma instância.",
+   "Guardar a sessão no ElastiCache ou no DynamoDB é mais resiliente."
+  ]
+ },
+ "06-15": {
+  "q": "Uma empresa quer usar um domínio próprio em uma distribuição do CloudFront. O que precisa ser configurado?",
+  "options": {
+   "A": "Apenas um registro CNAME no Route 53",
+   "B": "Certificado SSL/TLS no ACM e um alias no Route 53",
+   "C": "Uma origem personalizada no CloudFront",
+   "D": "Um bucket S3 com o nome do domínio"
+  },
+  "why": [
+   "O certificado precisa estar em **us-east-1**, seja qual for a Region da origem.",
+   "O registro alias funciona até no domínio raiz (exemplo.com), onde CNAME não é permitido.",
+   "A: sem certificado, o HTTPS falha."
+  ],
+  "simulado": true
+ },
+ "06-16": {
+  "q": "Uma empresa precisa de uma ligação altamente disponível entre o data center e a AWS. O que implementar?",
+  "options": {
+   "A": "Uma única conexão Direct Connect",
+   "B": "Conexões Direct Connect redundantes em locais diferentes",
+   "C": "Site-to-Site VPN como reserva do Direct Connect",
+   "D": "B e C (redundância máxima)"
+  },
+  "why": [
+   "Dois locais protegem da falha de um ponto de conexão. A VPN cobre a falha do Direct Connect.",
+   "Se a questão pedir a reserva **mais barata**, a resposta costuma ser só a VPN."
+  ]
+ },
+ "06-17": {
+  "q": "É preciso resolver nomes DNS privados entre a rede local e a VPC. O que configurar?",
+  "options": {
+   "A": "VPC Peering",
+   "B": "Route 53 Private Hosted Zone",
+   "C": "Route 53 Resolver Endpoints",
+   "D": "AWS PrivateLink"
+  },
+  "why": [
+   "Inbound endpoint: a rede local consulta nomes da VPC. Outbound endpoint: a VPC consulta nomes da rede local.",
+   "B: guarda os nomes, mas sozinha só responde dentro da VPC."
+  ]
+ },
+ "06-18": {
+  "q": "Uma empresa quer oferecer um serviço, atrás de um NLB, a outras VPCs e contas, sem VPC peering. Qual serviço permite isso?",
+  "options": {
+   "A": "VPC Peering",
+   "B": "AWS PrivateLink",
+   "C": "Transit Gateway",
+   "D": "Conexão VPN"
+  },
+  "why": [
+   "O PrivateLink expõe só o serviço, não a rede toda. O consumidor cria um interface endpoint.",
+   "Funciona até com CIDRs sobrepostos.",
+   "C: liga redes inteiras."
+  ],
+  "simulado": true
+ },
+ "06-19": {
+  "q": "Uma empresa quer acelerar sua aplicação no mundo todo, com IPs estáticos e roteamento determinístico. Qual serviço usar?",
+  "options": {
+   "A": "Amazon CloudFront",
+   "B": "AWS Global Accelerator",
+   "C": "Route 53 com Latency Routing",
+   "D": "Elastic Load Balancing"
+  },
+  "why": [
+   "O Global Accelerator dá dois IPs anycast estáticos e leva o tráfego pela rede da AWS.",
+   "A: faz cache de HTTP e não é a escolha para TCP/UDP em geral.",
+   "C: depende de DNS e do cache dele."
+  ]
+ },
+ "06-20": {
+  "q": "Uma aplicação web recebe picos repentinos, e a empresa quer proteger os servidores de sobrecarga. O que implementar no nível da network ACL?",
+  "options": {
+   "A": "Permitir todo o tráfego",
+   "B": "Limitação de taxa (rate limiting)",
+   "C": "Connection draining",
+   "D": "Network ACLs não limitam taxa; usar o WAF"
+  },
+  "why": [
+   "A NACL só permite ou nega por IP, protocolo e porta.",
+   "No WAF, a rate-based rule conta as requisições por origem e bloqueia o excesso."
+  ],
+  "simulado": true
+ },
+ "06-21": {
+  "q": "Uma empresa de jogos móveis precisa de latência ultrabaixa para usuários de 5G em grandes cidades, com computação e armazenamento da AWS na borda das redes das operadoras. Qual serviço usar?",
+  "options": {
+   "A": "AWS Wavelength",
+   "B": "Amazon CloudFront",
+   "C": "AWS Outposts",
+   "D": "AWS Direct Connect"
+  },
+  "why": [
+   "5G e operadora apontam para Wavelength.",
+   "C: Outposts leva a AWS para o seu data center.",
+   "B: entrega conteúdo, não hospeda servidores do jogo."
+  ],
+  "simulado": true
+ }
+}

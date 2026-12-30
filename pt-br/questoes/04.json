@@ -1,0 +1,275 @@
+{
+ "04-1": {
+  "q": "Uma empresa precisa guardar dados acessados com frequência, com a menor latência e a maior vazão. Custo não é a prioridade. Qual classe do S3 usar?",
+  "options": {
+   "A": "S3 Standard",
+   "B": "S3 Intelligent-Tiering",
+   "C": "S3 Standard-IA",
+   "D": "S3 One Zone-IA"
+  },
+  "why": [
+   "Standard: acesso frequente, em milissegundos, sem taxa de leitura.",
+   "C e D: cobram por GB lido.",
+   "Se a opção S3 Express One Zone aparecer, ela é a de menor latência, em uma só AZ."
+  ]
+ },
+ "04-2": {
+  "q": "Uma empresa guarda dados pouco acessados no S3 Standard-IA e precisa deles de imediato quando pedir. Qual é o tempo de recuperação?",
+  "options": {
+   "A": "12 horas",
+   "B": "3 a 5 horas",
+   "C": "1 a 5 minutos",
+   "D": "Milissegundos"
+  },
+  "why": [
+   "As classes IA têm a mesma velocidade da Standard. O que muda é o preço: armazenamento mais barato e taxa por GB lido.",
+   "A, B e C são tempos das classes Glacier que exigem restauração."
+  ]
+ },
+ "04-3": {
+  "q": "Uma empresa precisa guardar dados de conformidade por 7 anos, acessados uma ou duas vezes por ano, com o menor custo. Qual solução é a MAIS econômica?",
+  "options": {
+   "A": "S3 Standard",
+   "B": "S3 Glacier Flexible Retrieval",
+   "C": "S3 Glacier Deep Archive",
+   "D": "S3 Intelligent-Tiering"
+  },
+  "why": [
+   "É a classe mais barata do S3, com mínimo de 180 dias.",
+   "A recuperação leva até 12 horas (Standard) ou 48 horas (Bulk). O enunciado não pede rapidez."
+  ]
+ },
+ "04-4": {
+  "q": "Uma aplicação web serve conteúdo estático (imagens, CSS, JS) do S3 para usuários do mundo todo. Qual é a MELHOR forma de reduzir a latência?",
+  "options": {
+   "A": "Ativar S3 Transfer Acceleration",
+   "B": "Usar CloudFront com o S3 como origem",
+   "C": "Ativar Cross-Region Replication",
+   "D": "Usar a classe S3 Standard"
+  },
+  "why": [
+   "O CloudFront guarda cópias perto dos usuários.",
+   "A: acelera principalmente **uploads** de longa distância; não faz cache.",
+   "C: copia para outra Region, mas não direciona o usuário."
+  ]
+ },
+ "04-5": {
+  "q": "Uma instância EC2 com banco de dados precisa de armazenamento em bloco com IOPS alto e constante. Qual opção usar?",
+  "options": {
+   "A": "Instance Store",
+   "B": "EBS General Purpose SSD (gp3)",
+   "C": "EBS Provisioned IOPS SSD (io2)",
+   "D": "Amazon EFS"
+  },
+  "why": [
+   "io2 é a escolha para IOPS alto e consistente: até 256.000 IOPS e durabilidade de 99,999%.",
+   "B: hoje o gp3 vai a 80.000 IOPS e atende muitos bancos por menos. Mas \"consistente e alto\" ainda aponta para io2.",
+   "A: perde os dados ao parar. D: é arquivo, não bloco."
+  ]
+ },
+ "04-6": {
+  "q": "Várias instâncias EC2, em várias AZs, precisam de arquivos compartilhados por NFS. Qual serviço usar?",
+  "options": {
+   "A": "Amazon EBS",
+   "B": "Amazon S3",
+   "C": "Amazon EFS",
+   "D": "Instance Store"
+  },
+  "why": [
+   "NFS, Linux e várias AZs: EFS.",
+   "A: fica preso a uma AZ."
+  ]
+ },
+ "04-7": {
+  "q": "Uma empresa quer mover objetos do S3 para classes mais baratas conforme o padrão de acesso, sem gerenciar isso. O que usar?",
+  "options": {
+   "A": "S3 Lifecycle",
+   "B": "S3 Intelligent-Tiering",
+   "C": "Scripts manuais",
+   "D": "Funções Lambda"
+  },
+  "why": [
+   "O Intelligent-Tiering observa o acesso a cada objeto e o move de camada, sem taxa de leitura.",
+   "A: o Lifecycle move pela **idade** do objeto, não pelo uso."
+  ]
+ },
+ "04-8": {
+  "q": "Uma empresa precisa criptografar objetos do S3 em repouso e quer que a AWS gerencie as chaves. Qual método usar?",
+  "options": {
+   "A": "SSE-C (chaves do cliente)",
+   "B": "SSE-S3 (chaves gerenciadas pelo S3)",
+   "C": "SSE-KMS (chaves no KMS)",
+   "D": "Criptografia no cliente"
+  },
+  "why": [
+   "SSE-S3 é o padrão automático de todo objeto novo, sem custo extra.",
+   "C: use quando pedirem auditoria do uso da chave ou controle sobre ela.",
+   "A: você envia a chave em cada pedido. Desde abril de 2026, vem desativada em buckets novos."
+  ]
+ },
+ "04-9": {
+  "q": "Uma empresa precisa replicar objetos de us-east-1 para eu-west-1, para recuperação de desastres. Que recurso ativar?",
+  "options": {
+   "A": "S3 Versioning",
+   "B": "S3 Cross-Region Replication (CRR)",
+   "C": "S3 Same-Region Replication (SRR)",
+   "D": "S3 Transfer Acceleration"
+  },
+  "why": [
+   "CRR copia entre Regions. Exige versionamento nos dois buckets.",
+   "Só vale para objetos novos; os antigos pedem o S3 Batch Replication."
+  ],
+  "simulado": true
+ },
+ "04-10": {
+  "q": "Uma aplicação gera dados temporários e precisa de armazenamento muito rápido. Os dados podem se perder se a instância parar. O que usar?",
+  "options": {
+   "A": "EBS General Purpose SSD",
+   "B": "EBS Provisioned IOPS SSD",
+   "C": "Instance Store",
+   "D": "Amazon EFS"
+  },
+  "why": [
+   "O disco fica no próprio servidor físico: é o mais rápido, mas efêmero.",
+   "Os dados sobrevivem a uma reinicialização, mas não a parar ou encerrar a instância."
+  ]
+ },
+ "04-11": {
+  "q": "Uma empresa quer poder recuperar objetos apagados do S3 por 30 dias. O que ativar?",
+  "options": {
+   "A": "S3 Lifecycle",
+   "B": "S3 Versioning",
+   "C": "S3 Object Lock",
+   "D": "MFA Delete"
+  },
+  "why": [
+   "Com versionamento, apagar só cria um *delete marker*; a versão anterior continua lá.",
+   "Uma regra de Lifecycle completa a solução, apagando versões antigas depois de 30 dias.",
+   "C: impede apagar; não é uma lixeira."
+  ],
+  "simulado": true
+ },
+ "04-12": {
+  "q": "Uma aplicação Windows no EC2 precisa de arquivos compartilhados por SMB. Qual serviço usar?",
+  "options": {
+   "A": "Amazon EFS",
+   "B": "Amazon FSx for Windows File Server",
+   "C": "Amazon EBS",
+   "D": "Amazon S3"
+  },
+  "why": [
+   "SMB, Windows e Active Directory: FSx for Windows.",
+   "A: EFS é NFS, para Linux."
+  ]
+ },
+ "04-13": {
+  "q": "Uma empresa precisa guardar petabytes para treinar modelos de machine learning, com a maior vazão possível. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Amazon S3",
+   "B": "Amazon EFS",
+   "C": "Amazon FSx for Lustre",
+   "D": "Amazon EBS"
+  },
+  "why": [
+   "HPC e treinamento de ML: Lustre, com latência abaixo de um milissegundo e vazão muito alta.",
+   "Ele se liga a um bucket S3, que guarda os dados a longo prazo."
+  ]
+ },
+ "04-14": {
+  "q": "Uma empresa quer mover snapshots do EBS pouco acessados para um armazenamento mais barato. Que recurso usar?",
+  "options": {
+   "A": "S3 Lifecycle",
+   "B": "EBS Snapshots Archive",
+   "C": "Volumes EBS Cold HDD",
+   "D": "Amazon S3 Glacier"
+  },
+  "why": [
+   "O arquivamento custa até 75% menos, com mínimo de 90 dias. Restaurar leva de 24 a 72 horas.",
+   "A e D: os snapshots não ficam em um bucket seu.",
+   "Para automatizar, use o Amazon Data Lifecycle Manager."
+  ]
+ },
+ "04-15": {
+  "q": "Uma aplicação grava no S3 com frequência, e a empresa quer ser avisada assim que objetos são criados. O que configurar?",
+  "options": {
+   "A": "S3 Event Notifications",
+   "B": "CloudWatch Logs",
+   "C": "AWS Config",
+   "D": "CloudTrail"
+  },
+  "why": [
+   "Os destinos são SNS, SQS, Lambda e EventBridge.",
+   "D: registra quem fez, para auditoria."
+  ]
+ },
+ "04-16": {
+  "q": "Por exigência regulatória, objetos do S3 nunca podem ser apagados nem sobrescritos. Qual recurso usar?",
+  "options": {
+   "A": "S3 Versioning",
+   "B": "S3 Object Lock",
+   "C": "MFA Delete",
+   "D": "S3 Lifecycle"
+  },
+  "why": [
+   "WORM: escreve uma vez, lê muitas.",
+   "Modo **Compliance**: ninguém apaga, nem o usuário raiz. Modo **Governance**: quem tem permissão especial pode."
+  ]
+ },
+ "04-17": {
+  "q": "Uma aplicação precisa enviar arquivos grandes (mais de 100 GB) ao S3 com o melhor desempenho. O que usar?",
+  "options": {
+   "A": "Uma única operação PUT",
+   "B": "S3 Multipart Upload",
+   "C": "S3 Transfer Acceleration",
+   "D": "AWS DataSync"
+  },
+  "why": [
+   "Envia partes em paralelo e repete só a que falhar. Recomendado a partir de 100 MB e obrigatório acima de 5 GB.",
+   "A: um PUT vai até 5 GB.",
+   "C: ajuda na distância e pode ser combinado com multipart."
+  ],
+  "simulado": true
+ },
+ "04-18": {
+  "q": "Uma empresa quer acessar o S3 a partir de instâncias EC2 sem internet gateway nem NAT. O que configurar?",
+  "options": {
+   "A": "Conexão VPN",
+   "B": "AWS Direct Connect",
+   "C": "VPC gateway endpoint para o S3",
+   "D": "VPC Peering"
+  },
+  "why": [
+   "O gateway endpoint é uma rota na tabela da sub-rede, sem custo adicional.",
+   "Para acessar o S3 da rede local por VPN ou Direct Connect, use o interface endpoint."
+  ]
+ },
+ "04-19": {
+  "q": "Um backup de banco de dados está no S3. A empresa quer garantir que ele possa ser recuperado se necessário. Que recurso ativar?",
+  "options": {
+   "A": "S3 Transfer Acceleration",
+   "B": "S3 Versioning",
+   "C": "S3 Cross-Region Replication",
+   "D": "\"S3 Retrieval\" direto"
+  },
+  "why": [
+   "O versionamento protege contra apagar ou sobrescrever o backup por engano.",
+   "C: protege da queda de uma Region, mas não é o foco aqui.",
+   "D: esse recurso não existe.",
+   "A velocidade depende da classe: em Standard ou IA, a leitura é imediata."
+  ]
+ },
+ "04-20": {
+  "q": "Uma empresa tem dados no S3 Standard. Objetos de até 30 dias devem ficar lá, e os mais antigos devem ir para o S3 Glacier. Como automatizar?",
+  "options": {
+   "A": "S3 Intelligent-Tiering",
+   "B": "S3 Lifecycle",
+   "C": "Função Lambda",
+   "D": "Migração manual"
+  },
+  "why": [
+   "A regra depende da idade do objeto: Lifecycle.",
+   "A: decide pelo acesso, não pela idade."
+  ],
+  "simulado": true
+ }
+}

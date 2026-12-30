@@ -1,0 +1,314 @@
+{
+ "11-1": {
+  "q": "Uma empresa guarda logs em CSV no S3. Um analista precisa rodar consultas SQL pontuais, sem montar infraestrutura. Qual serviço usar?",
+  "options": {
+   "A": "Amazon EMR",
+   "B": "Amazon Athena",
+   "C": "Amazon Redshift",
+   "D": "AWS Glue"
+  },
+  "why": [
+   "SQL direto no S3, sem servidor e pago por dado lido: Athena."
+  ]
+ },
+ "11-2": {
+  "q": "Uma arquiteta quer reduzir o custo do Athena. Os dados estão em CSV, e cada consulta lê tudo. O que fazer?",
+  "options": {
+   "A": "Aumentar o timeout",
+   "B": "Converter para Parquet e particionar pelos campos mais consultados",
+   "C": "Mover para o Redshift",
+   "D": "Ativar versionamento no S3"
+  },
+  "why": [
+   "O Athena cobra por TB lido. Parquet lê só as colunas pedidas, e a partição pula pastas inteiras."
+  ]
+ },
+ "11-3": {
+  "q": "Uma aplicação precisa receber cliques de um site em tempo real, aplicar lógica própria e gravar no DynamoDB. Qual serviço usar na ingestão?",
+  "options": {
+   "A": "Kinesis Data Streams",
+   "B": "Kinesis Data Firehose",
+   "C": "Amazon SQS",
+   "D": "AWS DataSync"
+  },
+  "why": [
+   "Tempo real com processamento próprio: Data Streams.",
+   "B: entrega em destinos prontos, e o DynamoDB não é um deles."
+  ]
+ },
+ "11-4": {
+  "q": "Uma empresa quer carregar dados de sensores no S3 a cada 5 minutos, comprimidos, com o mínimo de operação. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Kinesis Data Streams com Lambda",
+   "B": "Kinesis Data Firehose",
+   "C": "SQS com Lambda",
+   "D": "IoT Core com aplicação própria"
+  },
+  "why": [
+   "O Firehose junta os dados por tempo ou tamanho, comprime e grava no S3, sem código."
+  ],
+  "simulado": true
+ },
+ "11-5": {
+  "q": "Uma consulta do Athena lê 10 TB, mas só precisa do último mês. O bucket está organizado por ano, mês e dia. Como melhorar desempenho e custo?",
+  "options": {
+   "A": "Usar S3 Select",
+   "B": "Criar uma tabela particionada e filtrar pelas partições",
+   "C": "Ativar Intelligent-Tiering",
+   "D": "Usar workgroups"
+  },
+  "why": [
+   "As pastas já seguem ano/mês/dia. Falta declarar as partições e usá-las no WHERE.",
+   "D: limita gasto, mas não acelera a consulta."
+  ],
+  "simulado": true
+ },
+ "11-6": {
+  "q": "Uma empresa precisa processar streaming em tempo real com SQL e alertar quando limites forem ultrapassados. Qual serviço usar?",
+  "options": {
+   "A": "Amazon Athena",
+   "B": "Kinesis Data Analytics",
+   "C": "Kinesis Data Firehose",
+   "D": "AWS Glue"
+  },
+  "why": [
+   "É análise contínua sobre um fluxo.",
+   "**Nome novo:** Amazon Managed Service for Apache Flink. A versão só com SQL foi descontinuada; hoje se usa Flink, que também aceita SQL.",
+   "A: consulta dados parados no S3."
+  ]
+ },
+ "11-7": {
+  "q": "Uma equipe precisa rodar jobs Apache Spark em grandes volumes, com um serviço que cuide da infraestrutura. Qual usar?",
+  "options": {
+   "A": "Amazon Athena",
+   "B": "Amazon EMR",
+   "C": "AWS Glue",
+   "D": "Amazon Kinesis"
+  },
+  "why": [
+   "Spark, Hadoop, Hive ou HBase com controle do ambiente: EMR.",
+   "C: também roda Spark, sem servidor. Prefira Glue quando o enunciado falar em **ETL** e catálogo."
+  ]
+ },
+ "11-8": {
+  "q": "Dados no Kinesis Data Streams devem ir para o Redshift. Qual é a solução com MENOS operação?",
+  "options": {
+   "A": "Lambda que lê do Kinesis e grava no Redshift",
+   "B": "Firehose para carregar no Redshift",
+   "C": "EC2 com scripts",
+   "D": "EMR para processar e carregar"
+  },
+  "why": [
+   "O Firehose lê do Data Streams, passa pelo S3 e executa o COPY no Redshift."
+  ],
+  "simulado": true
+ },
+ "11-9": {
+  "q": "Um crawler do AWS Glue deve rodar sempre que chegarem dados novos no S3. Como configurar?",
+  "options": {
+   "A": "Rodar o crawler à mão todo dia",
+   "B": "Usar o EventBridge para acionar o crawler nos eventos do S3",
+   "C": "Usar o AWS Config",
+   "D": "Não é possível acionar crawlers automaticamente"
+  },
+  "why": [
+   "O evento do S3 chega ao EventBridge, que inicia um workflow do Glue com o crawler."
+  ],
+  "simulado": true
+ },
+ "11-10": {
+  "q": "Um Kinesis Data Stream tem 4 shards e recebe 5.000 registros por segundo. Qual é o problema provável e a solução?",
+  "options": {
+   "A": "Shards acima da capacidade; acrescentar shards",
+   "B": "Retenção curta; aumentar",
+   "C": "Nenhum, está dentro do limite",
+   "D": "Usar Firehose no lugar"
+  },
+  "why": [
+   "Cada shard aceita 1.000 registros ou 1 MB por segundo. Com 4, o teto é 4.000: faltam pelo menos 1.",
+   "O modo on-demand ajusta sozinho."
+  ]
+ },
+ "11-11": {
+  "q": "Uma empresa quer painéis interativos com dados do S3, RDS e Redshift. Qual serviço usar?",
+  "options": {
+   "A": "Amazon Athena",
+   "B": "Amazon QuickSight",
+   "C": "Amazon CloudWatch",
+   "D": "Kinesis Data Analytics"
+  },
+  "why": [
+   "Painel de negócios (BI): QuickSight.",
+   "A AWS agora o apresenta como parte do Amazon Quick, nome usado na lista oficial da prova."
+  ]
+ },
+ "11-12": {
+  "q": "Os dados do Kinesis Data Streams precisam ficar 7 dias para reprocessamento. O que configurar?",
+  "options": {
+   "A": "Retenção de 168 horas (7 dias)",
+   "B": "Firehose com buffer de 7 dias",
+   "C": "Retenção estendida no S3",
+   "D": "Não é possível passar de 24 horas"
+  },
+  "why": [
+   "O padrão é 24 horas, e o máximo, 365 dias."
+  ]
+ },
+ "11-13": {
+  "q": "Um pipeline de ETL precisa transformar dados de várias fontes, catalogar metadados e rodar em horários definidos. Qual serviço faz isso?",
+  "options": {
+   "A": "Amazon EMR",
+   "B": "AWS Glue",
+   "C": "AWS Data Pipeline",
+   "D": "Amazon Athena"
+  },
+  "why": [
+   "ETL + catálogo + agendamento, sem servidor: Glue."
+  ]
+ },
+ "11-14": {
+  "q": "Uma empresa coleta logs no CloudWatch Logs e quer analisá-los com SQL. Qual é a solução MAIS econômica?",
+  "options": {
+   "A": "Manter no CloudWatch e usar Logs Insights",
+   "B": "Exportar para o S3 e consultar com Athena",
+   "C": "Enviar ao Kinesis e usar Data Analytics",
+   "D": "Carregar no Redshift"
+  },
+  "why": [
+   "Guardar no S3 custa menos do que no CloudWatch Logs, e o Athena cobra só pelo que lê.",
+   "A: hoje o Logs Insights também aceita SQL. É melhor para logs recentes, sem exportar."
+  ]
+ },
+ "11-15": {
+  "q": "Um stream do Firehose deve transformar JSON com uma função Lambda antes de gravar no S3. Como configurar?",
+  "options": {
+   "A": "O Firehose não transforma dados",
+   "B": "Ativar a transformação e informar o ARN da Lambda",
+   "C": "Usar Kinesis Data Analytics",
+   "D": "Transformar antes de enviar"
+  },
+  "why": [
+   "A Lambda recebe cada lote e devolve os registros transformados.",
+   "Para converter JSON em Parquet ou ORC, o Firehose já faz sozinho."
+  ]
+ },
+ "11-16": {
+  "q": "Consultas do Athena estão lentas, mesmo com Parquet e partições. O que mais ajuda?",
+  "options": {
+   "A": "Ajustar os arquivos para 128 MB a 1 GB",
+   "B": "Voltar para CSV",
+   "C": "Desativar as partições",
+   "D": "Usar arquivos menores (1 a 10 MB)"
+  },
+  "why": [
+   "Muitos arquivos pequenos gastam tempo abrindo cada um. Junte-os em arquivos maiores."
+  ],
+  "simulado": true
+ },
+ "11-17": {
+  "q": "Com Athena e Glue Data Catalog, cada equipe só pode consultar os próprios dados. Como controlar?",
+  "options": {
+   "A": "Bucket policies",
+   "B": "Políticas IAM com permissões do Glue Data Catalog",
+   "C": "Contas AWS separadas",
+   "D": "Só workgroups"
+  },
+  "why": [
+   "Limite por banco e tabela no catálogo, junto com o acesso ao S3.",
+   "Para controle por coluna ou linha, a resposta é o AWS Lake Formation."
+  ]
+ },
+ "11-18": {
+  "q": "Uma aplicação em tempo real precisa manter a ordem dos eventos de cada usuário. Que recurso do Kinesis garante isso?",
+  "options": {
+   "A": "Usar o mesmo shard para tudo",
+   "B": "Usar o ID do usuário como partition key",
+   "C": "Ativar enhanced fan-out",
+   "D": "Distribuir entre shards por rodízio"
+  },
+  "why": [
+   "Mesma partition key, mesmo shard, ordem mantida.",
+   "A: mantém a ordem, mas perde a escala. C: aumenta a vazão de leitura."
+  ]
+ },
+ "11-19": {
+  "q": "Uma empresa quer levar VPC Flow Logs ao S3, para analisar com Athena, de forma gerenciada. O que configurar?",
+  "options": {
+   "A": "Kinesis Data Streams com Lambda",
+   "B": "Firehose como destino dos Flow Logs",
+   "C": "CloudWatch Logs com exportação manual",
+   "D": "EC2 com scripts"
+  },
+  "why": [
+   "O Firehose é um destino aceito e grava no S3.",
+   "Mais simples ainda: os Flow Logs podem ir **direto** para o S3. Se essa opção aparecer, escolha-a."
+  ]
+ },
+ "11-20": {
+  "q": "Um workgroup do Athena tem um controle de uso de 1 TB **por dia**. Uma consulta leria 1,5 TB. O que acontece?",
+  "options": {
+   "A": "A consulta roda e lê 1,5 TB, sem aviso",
+   "B": "A consulta é rejeitada",
+   "C": "A consulta roda, mas lê só 1 TB",
+   "D": "O usuário é avisado, mas a consulta continua"
+  },
+  "why": [
+   "O limite por período do workgroup só **avisa**: ao passar do valor, um alarme notifica um tópico do SNS.",
+   "Quem **cancela** a consulta é o outro controle, o limite **por consulta** (*per-query*).",
+   "O guia original marca B, que seria a resposta para o limite por consulta."
+  ],
+  "explanation_en": "Corrected: the original key was B. A per-workgroup (daily or hourly) data usage limit only triggers an Amazon SNS notification when breached. Only the per-query limit cancels a query.\nhttps://docs.aws.amazon.com/athena/latest/ug/workgroups-setting-control-limits-cloudwatch.html",
+  "answer": [
+   "D"
+  ]
+ },
+ "11-21": {
+  "q": "Uma empresa financeira quer oferecer a seus analistas conjuntos de dados de terceiros, por assinatura e com atualização automática. Qual serviço usar?",
+  "options": {
+   "A": "AWS Data Exchange",
+   "B": "Amazon S3",
+   "C": "AWS Glue Data Catalog",
+   "D": "Compartilhamento de dados do Redshift"
+  },
+  "why": [
+   "Dados de terceiros por assinatura: Data Exchange."
+  ]
+ },
+ "11-22": {
+  "q": "Uma empresa de saúde quer um data lake seguro, com controle de acesso fino e catálogo. Qual serviço gerencia permissões e catálogo?",
+  "options": {
+   "A": "AWS Lake Formation",
+   "B": "Amazon S3",
+   "C": "AWS Glue",
+   "D": "Amazon Athena"
+  },
+  "why": [
+   "O Lake Formation controla por banco, tabela, coluna e linha, em cima do Glue Data Catalog.",
+   "C: cataloga, mas sem o controle fino."
+  ]
+ },
+ "11-23": {
+  "q": "Uma empresa de mídia precisa buscar e visualizar grandes volumes de logs quase em tempo real. Qual serviço é o mais indicado?",
+  "options": {
+   "A": "Amazon OpenSearch Service",
+   "B": "Amazon Athena",
+   "C": "Amazon Redshift",
+   "D": "AWS Glue"
+  },
+  "why": [
+   "Busca em texto e painéis de log: OpenSearch."
+  ]
+ },
+ "11-24": {
+  "q": "Uma equipe precisa receber streaming do Apache Kafka na AWS. Qual serviço oferece Kafka gerenciado?",
+  "options": {
+   "A": "Amazon MSK",
+   "B": "Kinesis Data Streams",
+   "C": "Amazon SQS",
+   "D": "AWS Glue Streaming"
+  },
+  "why": [
+   "Kafka: Amazon MSK."
+  ]
+ }
+}

@@ -1,0 +1,337 @@
+{
+ "07-1": {
+  "q": "Uma empresa quer criptografar dados no S3 com controle total das chaves, inclusive rotação personalizada e trilha de auditoria. Qual método usar?",
+  "options": {
+   "A": "SSE-S3",
+   "B": "SSE-KMS com chave gerenciada pela AWS",
+   "C": "SSE-KMS com chave gerenciada pelo cliente",
+   "D": "SSE-C"
+  },
+  "why": [
+   "Com a customer managed key, você define a política, a rotação e quem usa. O CloudTrail registra cada uso.",
+   "B: a AWS define a política e a rotação.",
+   "D: você guarda a chave fora da AWS, sem trilha no KMS."
+  ]
+ },
+ "07-2": {
+  "q": "Uma aplicação precisa guardar credenciais de banco com rotação automática a cada 30 dias. Qual serviço é o MAIS adequado?",
+  "options": {
+   "A": "Systems Manager Parameter Store",
+   "B": "AWS Secrets Manager",
+   "C": "AWS KMS",
+   "D": "Amazon S3 com criptografia"
+  },
+  "why": [
+   "Rotação automática de segredo: Secrets Manager.",
+   "A: guarda bem, mas não tem rotação própria.",
+   "C: guarda chaves, não senhas."
+  ],
+  "simulado": true
+ },
+ "07-3": {
+  "q": "Uma empresa precisa registrar todas as chamadas de API da organização e guardar por 7 anos. O que configurar?",
+  "options": {
+   "A": "CloudWatch Logs com retenção de 7 anos",
+   "B": "CloudTrail com S3 e Lifecycle para o Glacier",
+   "C": "AWS Config com armazenamento longo",
+   "D": "VPC Flow Logs"
+  },
+  "why": [
+   "Um organization trail grava todas as contas em um bucket. O Glacier barateia a guarda.",
+   "C: registra configuração, não chamadas. D: registra tráfego de rede."
+  ]
+ },
+ "07-4": {
+  "q": "Uma empresa quer detectar ameaças no ambiente AWS automaticamente. Qual serviço oferece detecção inteligente?",
+  "options": {
+   "A": "AWS CloudTrail",
+   "B": "Amazon GuardDuty",
+   "C": "AWS Config",
+   "D": "AWS Security Hub"
+  },
+  "why": [
+   "O GuardDuty analisa eventos do CloudTrail, VPC Flow Logs e consultas DNS.",
+   "D: junta os achados dos outros serviços."
+  ]
+ },
+ "07-5": {
+  "q": "Uma empresa precisa garantir que todos os buckets S3 estejam criptografados e sem acesso público. Qual serviço avalia isso continuamente?",
+  "options": {
+   "A": "AWS CloudTrail",
+   "B": "AWS Config",
+   "C": "Amazon GuardDuty",
+   "D": "AWS Trusted Advisor"
+  },
+  "why": [
+   "Regras do Config avaliam cada recurso e podem corrigir automaticamente."
+  ]
+ },
+ "07-6": {
+  "q": "Uma organização quer reunir achados de segurança de várias contas e serviços. Qual serviço usar?",
+  "options": {
+   "A": "Amazon GuardDuty",
+   "B": "AWS Security Hub",
+   "C": "AWS Config",
+   "D": "Amazon Inspector"
+  },
+  "why": [
+   "O Security Hub é o painel único: recebe GuardDuty, Inspector, Macie e outros."
+  ]
+ },
+ "07-7": {
+  "q": "Uma empresa quer descobrir se buckets S3 contêm dados pessoais (PII). Qual serviço usar?",
+  "options": {
+   "A": "Amazon GuardDuty",
+   "B": "Amazon Macie",
+   "C": "AWS Config",
+   "D": "Amazon Inspector"
+  },
+  "why": [
+   "Macie: dados sensíveis no S3."
+  ]
+ },
+ "07-8": {
+  "q": "Uma empresa quer identificar recursos compartilhados com entidades externas. Qual serviço faz isso?",
+  "options": {
+   "A": "IAM Policy Simulator",
+   "B": "IAM Access Analyzer",
+   "C": "AWS Trusted Advisor",
+   "D": "AWS Config"
+  },
+  "why": [
+   "O Access Analyzer aponta buckets, roles, chaves e outros recursos acessíveis de fora da sua zona de confiança.",
+   "A: testa se uma política permite uma ação."
+  ]
+ },
+ "07-9": {
+  "q": "Uma aplicação web precisa de proteção contra SQL injection e cross-site scripting (XSS). Qual serviço oferece isso?",
+  "options": {
+   "A": "AWS Shield",
+   "B": "AWS WAF",
+   "C": "Security Groups",
+   "D": "Network ACLs"
+  },
+  "why": [
+   "O WAF examina o conteúdo da requisição HTTP (camada 7).",
+   "A: DDoS. C e D: IP e porta."
+  ]
+ },
+ "07-10": {
+  "q": "Uma empresa quer proteção contra DDoS e contra o aumento de custos durante grandes ataques. Qual serviço oferece isso?",
+  "options": {
+   "A": "AWS WAF",
+   "B": "AWS Shield Standard",
+   "C": "AWS Shield Advanced",
+   "D": "Security Groups"
+  },
+  "why": [
+   "O Advanced inclui proteção de custos e acesso à equipe de resposta da AWS. Custa US$ 3.000 por mês, com compromisso de 1 ano.",
+   "B: gratuito e automático, sem esses itens."
+  ]
+ },
+ "07-11": {
+  "q": "Uma empresa precisa procurar vulnerabilidades de software em instâncias EC2 e imagens de contêiner. Qual serviço usar?",
+  "options": {
+   "A": "Amazon GuardDuty",
+   "B": "Amazon Inspector",
+   "C": "AWS Security Hub",
+   "D": "Amazon Macie"
+  },
+  "why": [
+   "Vulnerabilidade (CVE): Inspector. Cobre EC2, imagens no ECR e Lambda.",
+   "A: procura comportamento malicioso."
+  ]
+ },
+ "07-12": {
+  "q": "Uma empresa quer impor que toda nova instância EC2 tenha volumes EBS criptografados, em toda a organização. Como fazer?",
+  "options": {
+   "A": "Regra do AWS Config com correção manual",
+   "B": "Service Control Policy (SCP) no AWS Organizations",
+   "C": "Política IAM em cada usuário",
+   "D": "Lambda que verifica as instâncias"
+  },
+  "why": [
+   "A SCP nega a criação de volumes sem criptografia em todas as contas.",
+   "A e D: descobrem depois. C: não cobre a organização toda.",
+   "Ative também a criptografia padrão do EBS em cada Region."
+  ],
+  "simulado": true
+ },
+ "07-13": {
+  "q": "Objetos do S3 não podem ser apagados por 7 anos, nem pelo usuário raiz. Que recurso configurar?",
+  "options": {
+   "A": "S3 Versioning com Lifecycle",
+   "B": "S3 Object Lock em modo Compliance",
+   "C": "S3 Object Lock em modo Governance",
+   "D": "MFA Delete"
+  },
+  "why": [
+   "No modo Compliance, ninguém apaga nem encurta o prazo.",
+   "C: quem tem `s3:BypassGovernanceRetention` consegue apagar."
+  ]
+ },
+ "07-14": {
+  "q": "Uma empresa quer dar a fornecedores acesso temporário e limitado para tarefas específicas na sua conta AWS. Qual é a MELHOR abordagem?",
+  "options": {
+   "A": "Criar usuários IAM com senha",
+   "B": "Compartilhar temporariamente as credenciais do usuário raiz",
+   "C": "Criar roles entre contas com external ID",
+   "D": "Criar e compartilhar access keys"
+  },
+  "why": [
+   "A role dá credenciais temporárias, e o external ID evita o *confused deputy*.",
+   "A e D: credenciais permanentes na mão de terceiros."
+  ],
+  "simulado": true
+ },
+ "07-15": {
+  "q": "Uma empresa precisa renovar automaticamente os certificados SSL/TLS dos seus load balancers. Qual serviço usar?",
+  "options": {
+   "A": "AWS Certificate Manager (ACM)",
+   "B": "AWS Secrets Manager",
+   "C": "AWS KMS",
+   "D": "Certificados de servidor no IAM"
+  },
+  "why": [
+   "O ACM emite e renova sozinho os certificados validados por DNS e ligados a ALB, CloudFront ou API Gateway.",
+   "Certificados importados não são renovados."
+  ]
+ },
+ "07-16": {
+  "q": "Uma empresa quer gerenciar de forma central as regras de firewall de várias contas e VPCs. Qual serviço usar?",
+  "options": {
+   "A": "Security Groups",
+   "B": "Network ACLs",
+   "C": "AWS Firewall Manager",
+   "D": "AWS WAF"
+  },
+  "why": [
+   "O Firewall Manager aplica regras de WAF, Shield Advanced, security groups e Network Firewall em toda a organização.",
+   "Exige AWS Organizations e AWS Config."
+  ]
+ },
+ "07-17": {
+  "q": "Um desenvolvedor publicou credenciais da AWS em um repositório público do GitHub. Que ações tomar de imediato? (Escolha TRÊS)",
+  "options": {
+   "A": "Trocar a senha do usuário IAM",
+   "B": "Desativar e apagar imediatamente as access keys expostas",
+   "C": "Revisar o CloudTrail em busca de atividade não autorizada",
+   "D": "Ativar MFA na conta",
+   "E": "Criar novas access keys antes de apagar as antigas",
+   "F": "Verificar o Personal Health Dashboard"
+  },
+  "why": [
+   "Ordem segura: **desative** a chave vazada, crie a nova, atualize a aplicação e só então apague a antiga.",
+   "C: mostra o que o invasor fez.",
+   "E não significa deixar a chave vazada ativa enquanto isso.",
+   "Melhor ainda: troque a chave por uma IAM role."
+  ]
+ },
+ "07-18": {
+  "q": "Uma empresa quer criptografia em trânsito entre o data center e a AWS. Qual opção de conexão criptografa por padrão?",
+  "options": {
+   "A": "AWS Direct Connect",
+   "B": "AWS Site-to-Site VPN",
+   "C": "Internet Gateway",
+   "D": "AWS PrivateLink"
+  },
+  "why": [
+   "A VPN usa IPsec.",
+   "A: é privado, mas não criptografado. Some VPN ou MACsec."
+  ]
+ },
+ "07-19": {
+  "q": "Uma empresa quer que instâncias EC2 só possam ser iniciadas em VPCs e sub-redes aprovadas. Como impor isso na organização?",
+  "options": {
+   "A": "Condição em política IAM",
+   "B": "Service Control Policy (SCP) no AWS Organizations",
+   "C": "Regra do AWS Config",
+   "D": "Regras de security group"
+  },
+  "why": [
+   "\"No nível da organização\" e \"impor\": SCP, com condição em `ec2:Vpc` ou na sub-rede.",
+   "C: detecta, não impede."
+  ]
+ },
+ "07-20": {
+  "q": "Uma empresa precisa monitorar e reagir a chamadas de API incomuns, que indiquem credenciais comprometidas. Qual combinação é a MAIS eficaz?",
+  "options": {
+   "A": "CloudTrail + CloudWatch Logs",
+   "B": "GuardDuty + EventBridge + Lambda",
+   "C": "Config + SNS",
+   "D": "Inspector + Security Hub"
+  },
+  "why": [
+   "GuardDuty detecta, EventBridge encaminha, Lambda reage.",
+   "A: registra, mas não detecta sozinho."
+  ],
+  "simulado": true
+ },
+ "07-21": {
+  "q": "Uma empresa precisa dar a auditores acesso a relatórios de conformidade e contratos da AWS. Qual serviço usar?",
+  "options": {
+   "A": "AWS Artifact",
+   "B": "AWS Audit Manager",
+   "C": "AWS Config",
+   "D": "AWS Security Hub"
+  },
+  "why": [
+   "O Artifact traz relatórios **da AWS**, como SOC, ISO e PCI.",
+   "B: junta evidências do **seu** ambiente."
+  ]
+ },
+ "07-22": {
+  "q": "Uma equipe quer automatizar a coleta de evidências para PCI DSS e HIPAA. Qual serviço usar?",
+  "options": {
+   "A": "AWS Audit Manager",
+   "B": "AWS Artifact",
+   "C": "AWS Config",
+   "D": "AWS Security Hub"
+  },
+  "why": [
+   "Coleta automática de evidências: Audit Manager.",
+   "O serviço não aceita clientes novos, e não está na lista oficial da prova. A AWS sugere os conformance packs do AWS Config."
+  ],
+  "simulado": true
+ },
+ "07-23": {
+  "q": "Uma empresa precisa gerenciar e usar módulos de segurança de hardware (HSM) dedicados na AWS. Qual serviço usar?",
+  "options": {
+   "A": "AWS CloudHSM",
+   "B": "AWS KMS",
+   "C": "AWS Secrets Manager",
+   "D": "Amazon Macie"
+  },
+  "why": [
+   "HSM **dedicado** e controle total das chaves: CloudHSM.",
+   "B: também usa HSM com FIPS 140-3 nível 3, mas compartilhado e gerenciado pela AWS."
+  ],
+  "simulado": true
+ },
+ "07-24": {
+  "q": "Um analista precisa investigar e visualizar a relação entre recursos e atividade suspeita em um incidente. Qual serviço usar?",
+  "options": {
+   "A": "Amazon Detective",
+   "B": "AWS Security Hub",
+   "C": "Amazon GuardDuty",
+   "D": "AWS Config"
+  },
+  "why": [
+   "Investigar a causa: Detective. Detectar: GuardDuty. Reunir: Security Hub."
+  ]
+ },
+ "07-25": {
+  "q": "Uma empresa precisa de autenticação do Microsoft Active Directory para aplicações e recursos na AWS. Qual serviço usar?",
+  "options": {
+   "A": "AWS Directory Service",
+   "B": "AWS IAM",
+   "C": "AWS SSO",
+   "D": "Amazon Cognito"
+  },
+  "why": [
+   "AWS Managed Microsoft AD: um AD de verdade, gerenciado. AD Connector: repassa ao seu AD local.",
+   "C: hoje se chama IAM Identity Center e dá login único, usando um diretório como fonte.",
+   "D: login de clientes de aplicativos."
+  ]
+ }
+}

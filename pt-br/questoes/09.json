@@ -1,0 +1,255 @@
+{
+ "09-1": {
+  "q": "Uma empresa quer monitorar o uso de memória das instâncias EC2 e disparar um alarme acima de 80%. Que combinação usar?",
+  "options": {
+   "A": "Ativar detailed monitoring e criar um alarme na métrica padrão de memória",
+   "B": "Instalar o CloudWatch agent, enviar a métrica de memória e criar um alarme",
+   "C": "Ver a memória pelo Session Manager e criar alertas à mão",
+   "D": "Ativar o CloudTrail e consultar a memória no Logs Insights"
+  },
+  "why": [
+   "O EC2 não envia memória nem uso de disco por padrão: a AWS não enxerga dentro do sistema operacional.",
+   "A: detailed monitoring só muda o intervalo para 1 minuto."
+  ]
+ },
+ "09-2": {
+  "q": "Uma equipe precisa descobrir qual usuário IAM encerrou uma instância EC2 crítica na semana passada. Qual serviço usar?",
+  "options": {
+   "A": "Amazon CloudWatch Logs",
+   "B": "AWS Config",
+   "C": "AWS CloudTrail",
+   "D": "AWS Systems Manager"
+  },
+  "why": [
+   "**Quem** fez a chamada de API: CloudTrail. O histórico de 90 dias já vem ativo.",
+   "B: mostra o que mudou no recurso."
+  ]
+ },
+ "09-3": {
+  "q": "Uma empresa precisa garantir que todos os buckets S3 tenham versionamento e ser avisada quando isso for violado. O que usar?",
+  "options": {
+   "A": "CloudTrail com CloudWatch Logs",
+   "B": "CloudWatch com métricas próprias",
+   "C": "AWS Config com regras gerenciadas",
+   "D": "Systems Manager State Manager"
+  },
+  "why": [
+   "A regra gerenciada `s3-bucket-versioning-enabled` avalia cada bucket, e o aviso sai por SNS ou EventBridge."
+  ],
+  "simulado": true
+ },
+ "09-4": {
+  "q": "Uma arquiteta precisa acessar instâncias EC2 sem abrir a porta 22 nem gerenciar chaves SSH. Qual serviço oferece isso?",
+  "options": {
+   "A": "AWS CloudShell",
+   "B": "Systems Manager Session Manager",
+   "C": "EC2 Instance Connect",
+   "D": "AWS Direct Connect"
+  },
+  "why": [
+   "O Session Manager usa o SSM Agent e uma IAM role, sem porta de entrada. As sessões podem ser registradas.",
+   "C: dispensa guardar chaves, mas ainda usa SSH."
+  ]
+ },
+ "09-5": {
+  "q": "Uma empresa quer aplicar patches em todas as instâncias EC2 em uma janela de manutenção. Qual serviço usar?",
+  "options": {
+   "A": "CloudFormation com scripts",
+   "B": "Systems Manager Patch Manager",
+   "C": "EventBridge com Lambda",
+   "D": "Config com correção"
+  },
+  "why": [
+   "Patch Manager com maintenance window. A *patch baseline* define o que é aprovado."
+  ]
+ },
+ "09-6": {
+  "q": "Uma aplicação grava logs no CloudWatch Logs. A equipe quer um alerta quando \"ERROR\" aparecer mais de 10 vezes em 5 minutos. Como configurar?",
+  "options": {
+   "A": "Consultar no Logs Insights e verificar à mão",
+   "B": "Criar um metric filter que conte \"ERROR\" e um alarme nessa métrica",
+   "C": "Exportar para o S3 e consultar com Athena",
+   "D": "Usar o CloudTrail para acompanhar erros"
+  },
+  "why": [
+   "O metric filter transforma texto de log em número, e o alarme observa o número."
+  ]
+ },
+ "09-7": {
+  "q": "Uma empresa precisa acompanhar as mudanças em security groups, em várias contas e Regions. Qual é a solução MAIS eficiente?",
+  "options": {
+   "A": "Ativar o CloudTrail em cada conta e Region",
+   "B": "Criar Lambdas que monitorem os security groups",
+   "C": "Usar AWS Config com um aggregator",
+   "D": "Usar CloudWatch Events em cada Region"
+  },
+  "why": [
+   "O aggregator junta a configuração e a conformidade de várias contas e Regions em uma visão só."
+  ]
+ },
+ "09-8": {
+  "q": "Uma arquiteta precisa rodar um script em todas as instâncias EC2, sem SSH, para instalar atualizações. Qual serviço permite isso?",
+  "options": {
+   "A": "Systems Manager Run Command",
+   "B": "Lambda com a API do EC2",
+   "C": "CloudWatch Events",
+   "D": "Config Remediation"
+  },
+  "why": [
+   "Run Command executa um documento em muitas instâncias, com controle de ritmo e de erros."
+  ]
+ },
+ "09-9": {
+  "q": "Uma organização quer detectar atividade incomum de API, como um salto na criação de instâncias. Que recurso do CloudTrail ativar?",
+  "options": {
+   "A": "Data events",
+   "B": "Management events",
+   "C": "Insights events",
+   "D": "Trails de várias Regions"
+  },
+  "why": [
+   "O Insights aprende o padrão normal e aponta desvios de volume ou de erros. É pago.",
+   "A: acessos a dados, como GET no S3. B: operações de gestão."
+  ]
+ },
+ "09-10": {
+  "q": "Uma empresa precisa guardar logs do CloudWatch por 10 anos. Qual é a abordagem MAIS econômica?",
+  "options": {
+   "A": "Manter no CloudWatch Logs com retenção de 10 anos",
+   "B": "Exportar para o S3 e mover para o S3 Glacier Deep Archive",
+   "C": "Exportar para o S3 com Intelligent-Tiering",
+   "D": "Enviar pelo Firehose ao Redshift"
+  },
+  "why": [
+   "Guarda longa e acesso raro: Deep Archive."
+  ]
+ },
+ "09-11": {
+  "q": "Uma equipe precisa consultar logs do CloudWatch Logs para investigar problemas pontuais. Que recurso usar?",
+  "options": {
+   "A": "CloudWatch Metrics",
+   "B": "CloudWatch Logs Insights",
+   "C": "CloudWatch Dashboards",
+   "D": "CloudWatch Alarms"
+  },
+  "why": [
+   "O Logs Insights consulta direto os log groups, sem exportar. Aceita também SQL."
+  ]
+ },
+ "09-12": {
+  "q": "Uma empresa quer corrigir automaticamente recursos fora do padrão, como um bucket sem a criptografia exigida. Qual solução faz isso?",
+  "options": {
+   "A": "Regras do Config com correção por documentos do SSM Automation",
+   "B": "CloudWatch Events com Lambda",
+   "C": "CloudTrail com SNS",
+   "D": "Systems Manager State Manager"
+  },
+  "why": [
+   "A regra detecta, e o documento de automação corrige.",
+   "Detalhe: desde 2023, todo objeto novo do S3 já é criptografado com SSE-S3. A regra ainda serve para exigir SSE-KMS."
+  ],
+  "simulado": true
+ },
+ "09-13": {
+  "q": "É preciso guardar configurações sensíveis, como senhas de banco, com criptografia e histórico de versões, para uso por EC2 e Lambda. Qual serviço usar?",
+  "options": {
+   "A": "AWS Secrets Manager",
+   "B": "Systems Manager Parameter Store",
+   "C": "Amazon S3 com versionamento",
+   "D": "AWS Config"
+  },
+  "why": [
+   "O Parameter Store cobre os três pedidos e é gratuito no nível Standard.",
+   "A também cobriria, com custo. Escolha A quando o enunciado pedir **rotação automática**."
+  ]
+ },
+ "09-14": {
+  "q": "Uma empresa quer um painel único com métricas do CloudWatch de todas as Regions. É possível?",
+  "options": {
+   "A": "Não, os painéis são por Region",
+   "B": "Sim, os painéis aceitam métricas de várias Regions",
+   "C": "Sim, mas só com logs",
+   "D": "Sim, mas exige CloudWatch Events"
+  },
+  "why": [
+   "Um painel pode juntar várias Regions e várias contas."
+  ],
+  "simulado": true
+ },
+ "09-15": {
+  "q": "Uma equipe precisa coletar dados das instâncias EC2: aplicações instaladas, sistema operacional e rede. Que recurso do Systems Manager usar?",
+  "options": {
+   "A": "Session Manager",
+   "B": "Inventory",
+   "C": "Patch Manager",
+   "D": "Run Command"
+  },
+  "why": [
+   "O Inventory coleta esses metadados e permite consultá-los."
+  ]
+ },
+ "09-16": {
+  "q": "Uma empresa precisa provar que os logs do CloudTrail não foram adulterados. Que recurso ativar?",
+  "options": {
+   "A": "Trails de várias Regions",
+   "B": "Log file integrity validation",
+   "C": "CloudTrail Insights",
+   "D": "Data events"
+  },
+  "why": [
+   "O CloudTrail grava resumos assinados (hash) que revelam arquivos alterados ou apagados."
+  ]
+ },
+ "09-17": {
+  "q": "É preciso processar logs do CloudWatch em tempo real e enviar os filtrados a uma aplicação de análise. Qual solução usar?",
+  "options": {
+   "A": "Exportar para o S3 e usar Athena",
+   "B": "Subscription filter com Kinesis Data Streams",
+   "C": "Logs Insights com consultas agendadas",
+   "D": "Exportar para o S3 e usar Lambda"
+  },
+  "why": [
+   "O subscription filter envia em tempo real a Kinesis, Firehose, Lambda ou OpenSearch.",
+   "A e D: exportar pode levar horas."
+  ],
+  "simulado": true
+ },
+ "09-18": {
+  "q": "Uma empresa quer saber quando uma política IAM foi associada a uma role e ver o histórico completo da configuração. O que oferece isso?",
+  "options": {
+   "A": "Só o CloudTrail",
+   "B": "Só o Config",
+   "C": "CloudTrail e Config",
+   "D": "IAM Access Analyzer"
+  },
+  "why": [
+   "CloudTrail: quem associou e quando. Config: como a role estava antes e depois."
+  ]
+ },
+ "09-19": {
+  "q": "Instâncias EC2 precisam manter um estado desejado, com certo software sempre instalado. Que recurso do Systems Manager usar?",
+  "options": {
+   "A": "Run Command",
+   "B": "State Manager",
+   "C": "Automation",
+   "D": "Patch Manager"
+  },
+  "why": [
+   "State Manager reaplica a configuração de tempos em tempos.",
+   "A: executa uma vez, quando você manda."
+  ]
+ },
+ "09-20": {
+  "q": "Uma empresa precisa consultar 5 anos de logs do CloudTrail para investigar incidentes. Qual é a solução MAIS eficiente?",
+  "options": {
+   "A": "Baixar os logs do S3 e usar ferramentas locais",
+   "B": "Usar o Athena para consultar os logs no S3",
+   "C": "Usar o CloudTrail Lake para consultar com SQL",
+   "D": "Importar os logs no Elasticsearch"
+  },
+  "why": [
+   "O CloudTrail Lake guarda por anos e consulta com SQL, sem preparar tabelas.",
+   "**Atenção:** desde 31/05/2026 ele não aceita clientes novos. Em uma conta nova, a solução prática é a B, Athena sobre os logs no S3."
+  ]
+ }
+}

@@ -1,0 +1,209 @@
+{
+ "14-1": {
+  "q": "Um grupo de Auto Scaling não reage aos alarmes do CloudWatch, embora o alarme dispare. Qual é a causa mais provável?",
+  "options": {
+   "A": "Métrica errada no CloudWatch",
+   "B": "O grupo está em período de cooldown",
+   "C": "O tamanho mínimo do grupo é 0",
+   "D": "A capacidade desejada é 0"
+  },
+  "why": [
+   "No cooldown, políticas simples esperam (300 segundos por padrão) antes de uma nova ação.",
+   "A: se a métrica estivesse errada, o alarme não dispararia na hora certa.",
+   "Outras causas reais: o grupo já está no tamanho máximo ou o processo `AlarmNotification` está suspenso."
+  ]
+ },
+ "14-2": {
+  "q": "É preciso atualizar uma instância de um grupo de Auto Scaling sem que ela receba tráfego. O que fazer?",
+  "options": {
+   "A": "Hibernar a instância",
+   "B": "Usar cooldown",
+   "C": "Colocá-la em Standby, atualizar e devolvê-la a InService",
+   "D": "Usar lifecycle hooks"
+  },
+  "why": [
+   "Em Standby, ela sai do load balancer, continua no grupo e não é substituída."
+  ],
+  "simulado": true
+ },
+ "14-3": {
+  "q": "Como obter WORM (escreve uma vez, lê muitas) no S3?",
+  "options": {
+   "A": "Ativar o versionamento",
+   "B": "Ativar o Object Lock na criação do bucket",
+   "C": "Usar S3 Glacier",
+   "D": "Configurar a bucket policy"
+  },
+  "why": [
+   "WORM: Object Lock.",
+   "A opção fala em \"na criação\", mas hoje também é possível ativá-lo em um bucket existente, com versionamento."
+  ]
+ },
+ "14-4": {
+  "q": "Você apaga um objeto do S3 (sem versionamento). O que aparece logo depois em uma listagem?",
+  "options": {
+   "A": "O objeto ainda aparece",
+   "B": "O objeto não aparece mais",
+   "C": "Pode aparecer ou não, conforme a consistência",
+   "D": "Aparece um delete marker"
+  },
+  "why": [
+   "O S3 tem consistência forte para leitura e listagem depois de gravar ou apagar.",
+   "C: era assim até 2020. D: só com versionamento."
+  ]
+ },
+ "14-5": {
+  "q": "Que recurso da VPC dá acesso privado ao S3 e ao DynamoDB sem custo?",
+  "options": {
+   "A": "NAT Gateway",
+   "B": "VPC Peering",
+   "C": "Gateway endpoints",
+   "D": "Interface endpoints"
+  },
+  "why": [
+   "Gateway endpoint: só S3 e DynamoDB, sem cobrança adicional.",
+   "D: cobra por hora e por GB."
+  ]
+ },
+ "14-6": {
+  "q": "Requisições a um ALB voltado para a internet falham, embora os destinos estejam saudáveis. Qual é o problema provável?",
+  "options": {
+   "A": "A tabela de rotas da sub-rede do ALB não tem rota para o internet gateway",
+   "B": "Os destinos estão em sub-rede pública",
+   "C": "O ALB não tem Elastic IP",
+   "D": "Cross-zone desativado"
+  },
+  "why": [
+   "O ALB precisa estar em sub-redes públicas. Se os destinos passam no health check, o trecho interno está bom.",
+   "C: ALB não usa Elastic IP."
+  ]
+ },
+ "14-7": {
+  "q": "Uma aplicação com muita leitura leva o RDS a 100% de CPU. O que ajuda a escalar a leitura? (Escolha 3)",
+  "options": {
+   "A": "Acrescentar read replicas",
+   "B": "Ativar Storage Auto Scaling",
+   "C": "Usar SQS para segurar os pedidos",
+   "D": "Usar ElastiCache",
+   "E": "Dividir os dados em várias instâncias RDS (sharding)",
+   "F": "Ativar Multi-AZ"
+  },
+  "why": [
+   "Réplicas dividem as leituras, o cache as evita, e o sharding reparte os dados.",
+   "B: aumenta disco, não CPU. F: a cópia em espera não atende leitura."
+  ],
+  "simulado": true
+ },
+ "14-8": {
+  "q": "Uma implantação Multi-AZ do RDS oferece:",
+  "options": {
+   "A": "Escala de leitura",
+   "B": "Failover automático para alta disponibilidade",
+   "C": "Recuperação entre Regions",
+   "D": "Otimização de custos"
+  },
+  "why": [
+   "Multi-AZ é disponibilidade. Leitura é read replica.",
+   "Exceção: o Multi-AZ **DB cluster** tem duas cópias que aceitam leitura."
+  ]
+ },
+ "14-9": {
+  "q": "Uma Lambda precisa gravar no CloudWatch Logs. Que permissões são necessárias? (Escolha 3)",
+  "options": {
+   "A": "logs:CreateLogGroup",
+   "B": "logs:GetLogEvents",
+   "C": "logs:CreateLogStream",
+   "D": "logs:DescribeLogStreams",
+   "E": "logs:PutLogEvents"
+  },
+  "why": [
+   "São as três da política gerenciada `AWSLambdaBasicExecutionRole`.",
+   "B e D: leitura."
+  ]
+ },
+ "14-10": {
+  "q": "Que modo de rede do ECS permite security groups por task?",
+  "options": {
+   "A": "Host",
+   "B": "Bridge",
+   "C": "awsvpc",
+   "D": "Default"
+  },
+  "why": [
+   "No awsvpc, cada task tem a própria interface de rede. É obrigatório no Fargate."
+  ]
+ },
+ "14-11": {
+  "q": "Como restringir o acesso a um bucket S3 **apenas** a certas IAM roles?",
+  "options": {
+   "A": "Bucket policy com Deny explícito para todos, exceto as roles listadas",
+   "B": "Bucket policy com Deny explícito para todos os usuários, exceto os listados",
+   "C": "Bucket policy que permite só a role; os usuários a assumem",
+   "D": "Bucket policy com NotPrincipal"
+  },
+  "why": [
+   "Dentro da mesma conta, basta que a política IAM **ou** a do bucket permita. Por isso, um Allow só para a role (C) não barra outro usuário que já tenha acesso ao S3 pelo IAM.",
+   "Só o Deny explícito vence. Use a condição `aws:PrincipalArn` com as roles permitidas.",
+   "D: a AWS não recomenda `NotPrincipal`.",
+   "O guia original marca C."
+  ],
+  "explanation_en": "Corrected: the original key was C. Within one account, an Allow in either the identity policy or the bucket policy is enough, so allowing one role does not block other principals. An explicit Deny with an aws:PrincipalArn condition does.\nhttps://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html\nhttps://aws.amazon.com/blogs/security/how-to-restrict-amazon-s3-bucket-access-to-a-specific-iam-role/",
+  "answer": [
+   "A"
+  ]
+ },
+ "14-12": {
+  "q": "O CloudFront serve conteúdo privado do S3. Como dar acesso a vários arquivos?",
+  "options": {
+   "A": "Presigned URLs do S3",
+   "B": "Signed URLs do CloudFront",
+   "C": "Signed cookies do CloudFront",
+   "D": "Restrição geográfica do CloudFront"
+  },
+  "why": [
+   "Vários arquivos sem mudar os links: signed cookies. Um arquivo: signed URL.",
+   "A: pularia o CloudFront."
+  ],
+  "simulado": true
+ },
+ "14-13": {
+  "q": "Que serviços ajudam a identificar instâncias EC2 subutilizadas? (Escolha 2)",
+  "options": {
+   "A": "CloudWatch",
+   "B": "SNS",
+   "C": "Trusted Advisor",
+   "D": "CloudTrail",
+   "E": "Config"
+  },
+  "why": [
+   "CloudWatch mostra as métricas; o Trusted Advisor já aponta as instâncias.",
+   "O Compute Optimizer também faria isso, mas não está entre as opções."
+  ]
+ },
+ "14-14": {
+  "q": "Qual é a conexão MAIS econômica para uma pequena equipe de fornecedores acessar bancos em uma VPC?",
+  "options": {
+   "A": "AWS Client VPN",
+   "B": "Direct Connect",
+   "C": "Site-to-Site VPN com VGW",
+   "D": "Site-to-Site VPN com Transit Gateway"
+  },
+  "why": [
+   "Poucas pessoas, cada uma no próprio computador: Client VPN.",
+   "C e D: ligam uma rede inteira e exigem equipamento do outro lado."
+  ]
+ },
+ "14-15": {
+  "q": "Que arquitetura atende a um processamento de mídia serverless, com fluxo visual?",
+  "options": {
+   "A": "S3 → Lambda → SQS → DynamoDB",
+   "B": "S3 → Lambda → SWF → DynamoDB",
+   "C": "S3 → Lambda → processamento → DynamoDB",
+   "D": "S3 → Lambda → Step Functions → DynamoDB"
+  },
+  "why": [
+   "Fluxo visual: Step Functions.",
+   "O enunciado original também pede filas de prioridade. Isso se faz com uma fila SQS para cada prioridade, à frente do fluxo."
+  ]
+ }
+}

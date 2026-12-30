@@ -1,0 +1,284 @@
+{
+ "02-1": {
+  "q": "Uma aplicação em instâncias Amazon EC2 precisa acessar objetos em um bucket do Amazon S3. Qual é a forma MAIS segura de conceder esse acesso?",
+  "options": {
+   "A": "Criar um usuário IAM com acesso programático e guardar as access keys na instância",
+   "B": "Criar uma IAM role com permissões de S3 e associá-la à instância EC2",
+   "C": "Tornar o bucket público e permitir acesso anônimo",
+   "D": "Usar as credenciais do usuário raiz na instância"
+  },
+  "why": [
+   "A role entrega credenciais temporárias, renovadas automaticamente. Nada fica gravado na máquina.",
+   "A: a chave é permanente e pode vazar.",
+   "C e D: expõem os dados ou a conta inteira."
+  ],
+  "simulado": true
+ },
+ "02-2": {
+  "q": "Uma empresa precisa dar acesso temporário a auditores externos, para revisar logs do CloudTrail no S3. O acesso deve expirar em 7 dias. Qual é a MELHOR solução?",
+  "options": {
+   "A": "Criar usuários IAM para os auditores e apagá-los depois de 7 dias",
+   "B": "Criar IAM roles e fornecer credenciais temporárias pelo AWS STS",
+   "C": "Compartilhar as credenciais do usuário raiz por 7 dias",
+   "D": "Criar uma presigned URL do S3 válida por 7 dias"
+  },
+  "why": [
+   "A role dá só a permissão necessária, com credenciais que expiram.",
+   "Cada sessão da role dura no máximo 12 horas. O limite de 7 dias entra como condição de data na política.",
+   "A: depende de alguém lembrar de apagar.",
+   "D: uma presigned URL vale para um objeto; não serve para navegar pelos logs."
+  ]
+ },
+ "02-3": {
+  "q": "Uma arquiteta escreve uma política IAM para negar acesso a todos os buckets S3, exceto um chamado \"production-data\". A política abaixo permite `s3:*` nesse bucket e nega buckets de outras contas:\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::production-data\",\n        \"arn:aws:s3:::production-data/*\"\n      ]\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Action\": \"s3:*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"s3:ResourceAccount\": \"${aws:PrincipalAccount}\"\n        }\n      }\n    }\n  ]\n}\n```\n\nQual é a abordagem correta?",
+  "options": {
+   "A": "Usar Allow só para o bucket específico",
+   "B": "Usar Deny para todos os buckets, menos um",
+   "C": "Usar Allow para o bucket específico e contar com o Deny implícito para os demais",
+   "D": "Usar uma política baseada em recurso no bucket"
+  },
+  "why": [
+   "No IAM, tudo o que não é permitido já é negado (deny implícito). Basta permitir o bucket certo.",
+   "O Deny explícito do exemplo é uma camada extra: impede o uso de buckets de outras contas.",
+   "A descreve quase o mesmo, mas não cita o deny implícito, que é o conceito cobrado."
+  ]
+ },
+ "02-4": {
+  "q": "Uma empresa exige que todos os usuários IAM usem MFA antes de apagar qualquer objeto do S3. Como impor isso?",
+  "options": {
+   "A": "Ativar o MFA Delete no bucket",
+   "B": "Criar uma política IAM com uma condição que exija MFA",
+   "C": "Usar Service Control Policies do AWS Organizations",
+   "D": "Configurar a bucket policy para exigir MFA"
+  },
+  "why": [
+   "Use um Deny em `s3:DeleteObject` com `BoolIfExists` e `aws:MultiFactorAuthPresent: false`.",
+   "A: o MFA Delete só protege versões e só pode ser ativado pelo usuário raiz.",
+   "D também funcionaria para um bucket. O enunciado fala de todos os usuários e qualquer objeto, por isso a política IAM."
+  ]
+ },
+ "02-5": {
+  "q": "Uma equipe precisa de leitura em todas as instâncias EC2, mas a escrita só deve ser liberada no horário comercial (9h às 17h). Como implementar?",
+  "options": {
+   "A": "Usar condições de horário em políticas IAM",
+   "B": "Associar e remover políticas à mão no horário comercial",
+   "C": "Usar AWS Lambda para alterar as políticas conforme o horário",
+   "D": "Criar dois grupos IAM e mover os usuários entre eles"
+  },
+  "why": [
+   "O gabarito quer que você lembre das chaves de condição `aws:CurrentTime` e `aws:EpochTime`.",
+   "**Cuidado:** elas comparam datas completas, não um horário que se repete todo dia. Na vida real, o horário comercial exige automação, como o EventBridge Scheduler acionando uma Lambda (opção C).",
+   "B e D: trabalho manual, sujeito a esquecimento."
+  ]
+ },
+ "02-6": {
+  "q": "Uma empresa quer que os usuários possam trocar a própria senha e nada mais. Qual política gerenciada pela AWS deve ser usada?",
+  "options": {
+   "A": "IAMFullAccess",
+   "B": "IAMUserChangePassword",
+   "C": "IAMReadOnlyAccess",
+   "D": "PowerUserAccess"
+  },
+  "why": [
+   "`IAMUserChangePassword` permite só isso.",
+   "A e D: permissões demais.",
+   "C: só leitura; não troca senha."
+  ]
+ },
+ "02-7": {
+  "q": "Uma organização tem várias contas AWS e quer gerenciar permissões de forma centralizada. Qual é a MELHOR solução?",
+  "options": {
+   "A": "Criar políticas IAM idênticas em cada conta",
+   "B": "Usar AWS Organizations com Service Control Policies (SCPs)",
+   "C": "Usar IAM roles em cada conta",
+   "D": "Compartilhar usuários IAM entre contas"
+  },
+  "why": [
+   "A SCP define o teto de permissões das contas ou OUs. Ela não concede nada: ainda é preciso uma política IAM.",
+   "A e C: gestão repetida, conta por conta.",
+   "D: usuários IAM não são compartilhados."
+  ]
+ },
+ "02-8": {
+  "q": "Uma empresa usa SAML 2.0 para que os funcionários acessem a AWS com as credenciais do Active Directory corporativo. Que tipo de acesso é esse?",
+  "options": {
+   "A": "Acesso de usuário IAM",
+   "B": "Acesso do usuário raiz",
+   "C": "Acesso federado",
+   "D": "Acesso programático"
+  },
+  "why": [
+   "Federação: a identidade é de fora, e o STS entrega credenciais temporárias por meio de uma role.",
+   "Hoje o caminho recomendado para pessoas é o IAM Identity Center."
+  ],
+  "simulado": true
+ },
+ "02-9": {
+  "q": "Qual afirmação sobre políticas IAM está correta?",
+  "options": {
+   "A": "Políticas baseadas em identidade são associadas a recursos",
+   "B": "Políticas baseadas em recurso são associadas a identidades IAM",
+   "C": "Políticas baseadas em identidade definem permissões de usuários, grupos e roles",
+   "D": "Políticas baseadas em recurso não podem citar principals de outras contas"
+  },
+  "why": [
+   "Identidade: vai no usuário, grupo ou role. Recurso: vai no recurso, como a bucket policy.",
+   "A e B estão invertidas.",
+   "D: citar outra conta é justamente um dos usos da política de recurso."
+  ],
+  "simulado": true
+ },
+ "02-10": {
+  "q": "Uma função Lambda precisa acessar tabelas do DynamoDB. Qual é a forma correta de conceder a permissão?",
+  "options": {
+   "A": "Criar um usuário IAM para a função",
+   "B": "Criar uma execution role para a função",
+   "C": "Adicionar permissões diretamente na função",
+   "D": "Usar uma política baseada em recurso no DynamoDB"
+  },
+  "why": [
+   "A execution role diz o que a função pode fazer.",
+   "A política de recurso da Lambda é outra coisa: diz quem pode invocar a função.",
+   "D: o DynamoDB aceita política de recurso, mas o padrão dentro da mesma conta é a execution role."
+  ]
+ },
+ "02-11": {
+  "q": "O que faz a condição abaixo em uma política IAM com efeito Allow?\n\n```json\n\"Condition\": {\n  \"IpAddress\": {\n    \"aws:SourceIp\": \"203.0.113.0/24\"\n  }\n}\n```",
+  "options": {
+   "A": "Permite acesso apenas a partir da faixa de IP indicada",
+   "B": "Nega acesso a partir da faixa de IP indicada",
+   "C": "Registra os acessos da faixa de IP indicada",
+   "D": "Encaminha o tráfego pela faixa de IP indicada"
+  },
+  "why": [
+   "A condição limita quando a regra vale. Com Allow, só permite pedidos vindos dessa faixa.",
+   "Com Deny, a mesma condição bloquearia a faixa.",
+   "`aws:SourceIp` vê o IP público. Por VPC endpoint, use `aws:SourceVpce` ou `aws:VpcSourceIp`."
+  ]
+ },
+ "02-12": {
+  "q": "Uma empresa quer impedir que usuários IAM criem instâncias EC2 maiores que t3.medium. Como impor isso?",
+  "options": {
+   "A": "Usar uma política IAM com condição sobre o tipo de instância",
+   "B": "Usar regras do AWS Config",
+   "C": "Usar AWS Budgets",
+   "D": "Usar limites de instâncias do EC2"
+  },
+  "why": [
+   "A chave `ec2:InstanceType` permite listar os tipos aceitos.",
+   "B: o Config detecta depois; não impede.",
+   "C: controla gasto. D: controla quantidade."
+  ]
+ },
+ "02-13": {
+  "q": "Qual é o número máximo de grupos IAM a que um usuário pode pertencer?",
+  "options": {
+   "A": "5",
+   "B": "10",
+   "C": "20",
+   "D": "Ilimitado"
+  },
+  "why": [
+   "São 10 grupos por usuário, e essa cota não aumenta.",
+   "Outros números: 5.000 usuários por conta e 2 access keys por usuário."
+  ],
+  "simulado": true
+ },
+ "02-14": {
+  "q": "Um desenvolvedor publicou por engano access keys da AWS em um repositório público do GitHub. O que fazer IMEDIATAMENTE?",
+  "options": {
+   "A": "Trocar a senha do usuário IAM",
+   "B": "Apagar o repositório",
+   "C": "Desativar e apagar as access keys expostas",
+   "D": "Ativar MFA na conta"
+  },
+  "why": [
+   "A chave vazada continua valendo até ser desativada. Depois, veja no CloudTrail o que foi feito com ela.",
+   "A: a senha é do console; não afeta a access key.",
+   "B: o conteúdo pode já ter sido copiado."
+  ]
+ },
+ "02-15": {
+  "q": "Qual entidade do IAM pode ter, ao mesmo tempo, trust policy e política de permissões?",
+  "options": {
+   "A": "Usuário IAM",
+   "B": "Grupo IAM",
+   "C": "IAM role",
+   "D": "Política IAM"
+  },
+  "why": [
+   "A trust policy diz **quem** pode assumir a role. A política de permissões diz **o que** ela pode fazer."
+  ]
+ },
+ "02-16": {
+  "q": "Uma empresa precisa dar a fornecedores acesso a buckets S3 específicos, sem criar usuários IAM. Qual é a MELHOR abordagem?",
+  "options": {
+   "A": "Compartilhar as credenciais do usuário raiz",
+   "B": "Criar roles entre contas com external ID",
+   "C": "Tornar os buckets públicos",
+   "D": "Usar presigned URLs do S3"
+  },
+  "why": [
+   "O fornecedor assume a role a partir da conta dele.",
+   "O external ID evita o problema do *confused deputy*: um terceiro ser induzido a usar o acesso de outro cliente.",
+   "D: serve para objetos isolados, não para acesso contínuo."
+  ]
+ },
+ "02-17": {
+  "q": "Qual é o efeito padrão quando nenhuma política IAM permite nem nega uma ação?",
+  "options": {
+   "A": "Permitir",
+   "B": "Negar",
+   "C": "Pedir aprovação",
+   "D": "Registrar a ação"
+  },
+  "why": [
+   "É o deny implícito: sem um Allow, a ação é negada.",
+   "Ordem: Deny explícito vence; depois vale o Allow; sem Allow, nega."
+  ]
+ },
+ "02-18": {
+  "q": "Uma empresa quer dar acesso temporário, por 1 hora, a objetos do S3 para usuários não autenticados. O que usar?",
+  "options": {
+   "A": "Credenciais de usuário IAM",
+   "B": "Presigned URLs do S3",
+   "C": "Bucket policy",
+   "D": "IAM role"
+  },
+  "why": [
+   "A URL já leva a assinatura de quem a criou e expira no prazo definido.",
+   "C: deixaria o acesso aberto a quem casar com a regra, sem link individual.",
+   "A e D: exigem uma identidade na AWS."
+  ]
+ },
+ "02-19": {
+  "q": "Para que servem as permissions boundaries do IAM?",
+  "options": {
+   "A": "Definir o máximo de permissões que uma entidade IAM pode ter",
+   "B": "Conceder permissões além das políticas",
+   "C": "Substituir as políticas IAM",
+   "D": "Criptografar credenciais IAM"
+  },
+  "why": [
+   "O resultado é a interseção entre a boundary e as políticas da entidade.",
+   "Uso típico: deixar um time criar roles sem poder criar uma mais poderosa do que o permitido.",
+   "Ela não concede nada sozinha."
+  ],
+  "simulado": true
+ },
+ "02-20": {
+  "q": "Quais destas ações exigem MFA para o usuário raiz, segundo as boas práticas da AWS? (Escolha DUAS)",
+  "options": {
+   "A": "Entrar no console da AWS",
+   "B": "Alterar configurações da conta",
+   "C": "Iniciar instâncias EC2",
+   "D": "Apagar buckets S3",
+   "E": "Ver informações de cobrança"
+  },
+  "why": [
+   "A AWS hoje **obriga** o MFA no login do usuário raiz, em todos os tipos de conta.",
+   "Alterar a conta, como e-mail ou plano de suporte, é tarefa típica do raiz.",
+   "C, D e E: devem ser feitas com outra identidade, não com o raiz."
+  ]
+ }
+}

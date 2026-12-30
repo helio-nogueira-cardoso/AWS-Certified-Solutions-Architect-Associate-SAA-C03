@@ -1,0 +1,258 @@
+{
+ "13-1": {
+  "q": "Uma aplicação web usa 20 instâncias EC2, 24 horas por dia, com uso constante, e deve rodar por pelo menos mais 2 anos. Qual modelo de preço é o MAIS econômico?",
+  "options": {
+   "A": "On-Demand",
+   "B": "Reserved Instances de 1 ano, No Upfront",
+   "C": "Reserved Instances de 3 anos, All Upfront",
+   "D": "Spot Instances"
+  },
+  "why": [
+   "Uso constante e longo: 3 anos com pagamento adiantado dá o maior desconto.",
+   "D: pode ser interrompida."
+  ]
+ },
+ "13-2": {
+  "q": "Processamentos em lote de 4 a 6 horas por dia podem ser interrompidos e retomados sem perda. Qual opção é a MAIS econômica?",
+  "options": {
+   "A": "On-Demand",
+   "B": "Reserved Instances",
+   "C": "Spot Instances",
+   "D": "Dedicated Hosts"
+  },
+  "why": [
+   "Pode interromper e retomar: Spot."
+  ]
+ },
+ "13-3": {
+  "q": "É preciso reduzir o custo de 500 TB de logs no S3. Depois de 30 dias, quase não são lidos, mas devem ficar 7 anos. O que fazer?",
+  "options": {
+   "A": "Manter tudo no S3 Standard",
+   "B": "Usar Lifecycle para mover ao S3 Glacier Deep Archive após 30 dias",
+   "C": "Apagar após 30 dias",
+   "D": "Usar Intelligent-Tiering em tudo"
+  },
+  "why": [
+   "Idade conhecida e acesso raro: Lifecycle para Deep Archive, de US$ 0,023 para cerca de US$ 0,001 por GB ao mês."
+  ]
+ },
+ "13-4": {
+  "q": "Uma aplicação combina instâncias EC2 de várias famílias e Regions, além de Fargate e Lambda, com uso estável. Qual modelo dá MAIS flexibilidade e economia?",
+  "options": {
+   "A": "EC2 Reserved Instances",
+   "B": "Compute Savings Plans",
+   "C": "EC2 Instance Savings Plans",
+   "D": "On-Demand"
+  },
+  "why": [
+   "O Compute Savings Plan cobre EC2 de qualquer família e Region, Fargate e Lambda: até 66%.",
+   "C: até 72%, mas preso a uma família em uma Region."
+  ]
+ },
+ "13-5": {
+  "q": "Uma empresa quer saber quais instâncias EC2 estão subutilizadas e podem diminuir. Que ferramenta recomenda isso?",
+  "options": {
+   "A": "AWS Budgets",
+   "B": "Cost Explorer, com recomendações de right-sizing",
+   "C": "AWS Trusted Advisor",
+   "D": "B e C"
+  },
+  "why": [
+   "As duas apontam subutilização.",
+   "A ferramenta especializada é o AWS Compute Optimizer. Se ele estiver entre as opções, costuma ser a resposta."
+  ]
+ },
+ "13-6": {
+  "q": "Instâncias de desenvolvimento só são usadas de segunda a sexta, das 9h às 18h. Qual é a abordagem MAIS econômica?",
+  "options": {
+   "A": "Reserved Instances",
+   "B": "Spot Instances",
+   "C": "Instance Scheduler para desligá-las fora do expediente",
+   "D": "Desligar à mão todo dia"
+  },
+  "why": [
+   "Desligadas, elas não cobram computação, só o EBS.",
+   "A: pagaria pelas 24 horas."
+  ],
+  "simulado": true
+ },
+ "13-7": {
+  "q": "Uma empresa com várias contas AWS quer desconto por volume e cobrança única. O que implementar?",
+  "options": {
+   "A": "AWS Budgets",
+   "B": "AWS Cost Explorer",
+   "C": "AWS Organizations com consolidated billing",
+   "D": "AWS Marketplace"
+  },
+  "why": [
+   "O uso de todas as contas é somado para as faixas de desconto, e RIs e Savings Plans podem ser compartilhados."
+  ],
+  "simulado": true
+ },
+ "13-8": {
+  "q": "Uma aplicação guarda 1 PB no S3 com acesso imprevisível. Qual é a solução MAIS econômica?",
+  "options": {
+   "A": "S3 Standard para tudo",
+   "B": "S3 Intelligent-Tiering",
+   "C": "Mover os objetos à mão",
+   "D": "S3 Glacier para tudo"
+  },
+  "why": [
+   "Padrão imprevisível ou desconhecido: Intelligent-Tiering."
+  ]
+ },
+ "13-9": {
+  "q": "Uma empresa quer prever os custos dos próximos 6 meses com base na tendência atual. Que ferramenta usar?",
+  "options": {
+   "A": "AWS Budgets",
+   "B": "Previsão do AWS Cost Explorer",
+   "C": "AWS Trusted Advisor",
+   "D": "Cost and Usage Report"
+  },
+  "why": [
+   "O Cost Explorer mostra o passado e projeta até 18 meses à frente.",
+   "A: avisa quando um limite será ultrapassado."
+  ],
+  "simulado": true
+ },
+ "13-10": {
+  "q": "Uma empresa roda 50 instâncias m5.large sem parar em us-east-1. Que Reserved Instance dá o MAIOR desconto?",
+  "options": {
+   "A": "Standard, 1 ano, No Upfront",
+   "B": "Standard, 3 anos, All Upfront",
+   "C": "Convertible, 3 anos, All Upfront",
+   "D": "Convertible, 1 ano, Partial Upfront"
+  },
+  "why": [
+   "Três regras: Standard > Convertible, 3 anos > 1 ano, All Upfront > os demais."
+  ]
+ },
+ "13-11": {
+  "q": "Um RDS funciona sem parar, mas só precisa de Multi-AZ no horário comercial. Como otimizar o custo?",
+  "options": {
+   "A": "Não é possível; o Multi-AZ não pode ser alternado",
+   "B": "Desativar o Multi-AZ fora do expediente e reativar depois",
+   "C": "Usar Aurora Serverless",
+   "D": "Usar read replicas no lugar"
+  },
+  "why": [
+   "Dá para converter nos dois sentidos, e o modo com uma AZ custa cerca da metade.",
+   "Só faça isso fora de produção: a conversão pode afetar o desempenho, e à noite não há failover."
+  ]
+ },
+ "13-12": {
+  "q": "Uma empresa quer acompanhar custos por departamento. Como implementar?",
+  "options": {
+   "A": "Criar contas separadas",
+   "B": "Usar cost allocation tags e ativá-las no console de Billing",
+   "C": "Usar uma Region por departamento",
+   "D": "Criar VPCs separadas"
+  },
+  "why": [
+   "Tag criada não basta: é preciso **ativar**, e ela leva até 24 horas para aparecer.",
+   "A: também separa custos, com muito mais trabalho."
+  ]
+ },
+ "13-13": {
+  "q": "Uma função Lambda tem 3008 MB de memória, usa só 512 MB e roda 10 milhões de vezes por mês. Como otimizar o custo?",
+  "options": {
+   "A": "Aumentar para 10 GB",
+   "B": "Reduzir a memória para 512 MB",
+   "C": "Trocar por EC2",
+   "D": "Manter como está"
+  },
+  "why": [
+   "A cobrança é memória × tempo.",
+   "**Cuidado:** a CPU acompanha a memória. Com menos memória, a função pode demorar mais. Teste antes, com o Compute Optimizer ou o Lambda Power Tuning."
+  ]
+ },
+ "13-14": {
+  "q": "As Reserved Instances de uma empresa vão vencer. Que relatório do Cost Explorer ajuda a decidir a renovação?",
+  "options": {
+   "A": "Previsão de custos",
+   "B": "Relatório de utilização de RIs",
+   "C": "Recomendações de right-sizing",
+   "D": "Recomendações de Savings Plans"
+  },
+  "why": [
+   "Utilização: quanto da reserva foi usado. Cobertura: quanto do uso estava reservado."
+  ]
+ },
+ "13-15": {
+  "q": "Uma aplicação serve conteúdo estático para o mundo todo, com alto custo de transferência. Como reduzir?",
+  "options": {
+   "A": "S3 Transfer Acceleration",
+   "B": "CloudFront como CDN",
+   "C": "Mover para o Glacier",
+   "D": "Instâncias EC2 maiores"
+  },
+  "why": [
+   "Transferir da origem na AWS para o CloudFront é grátis, e o cache reduz os pedidos à origem.",
+   "A: aumenta o custo."
+  ]
+ },
+ "13-16": {
+  "q": "Uma empresa quer um orçamento de US$ 10.000 por mês, com alertas em 80% e 100%. Que serviço usar?",
+  "options": {
+   "A": "AWS Cost Explorer",
+   "B": "AWS Budgets",
+   "C": "CloudWatch Alarms",
+   "D": "AWS Trusted Advisor"
+  },
+  "why": [
+   "Budgets alerta pelo gasto real ou previsto, e pode executar ações."
+  ]
+ },
+ "13-17": {
+  "q": "Uma empresa tem RIs Convertible e Standard e precisa mudar de família de instância. Quais permitem isso?",
+  "options": {
+   "A": "Só as Standard",
+   "B": "Só as Convertible",
+   "C": "As duas",
+   "D": "Nenhuma"
+  },
+  "why": [
+   "A Convertible pode ser **trocada** por outra família, sistema ou locação.",
+   "A Standard só aceita modificações, como o tamanho dentro da mesma família (Linux)."
+  ]
+ },
+ "13-18": {
+  "q": "Um banco precisa de 3.000 IOPS constantes e usa gp3 com 16.000 IOPS provisionados. Como otimizar o custo?",
+  "options": {
+   "A": "Trocar por gp2",
+   "B": "Reduzir para 3.000 IOPS no gp3",
+   "C": "Trocar por armazenamento magnético",
+   "D": "Manter como está"
+  },
+  "why": [
+   "3.000 IOPS e 125 MiB/s já vêm no preço do gp3. Acima disso é que se paga a mais."
+  ]
+ },
+ "13-19": {
+  "q": "Uma empresa quer achar volumes EBS sem uso e snapshots antigos. O que ajuda?",
+  "options": {
+   "A": "Só o Trusted Advisor",
+   "B": "Só o Cost Explorer",
+   "C": "Trusted Advisor com scripts ou AWS Config",
+   "D": "AWS Budgets"
+  },
+  "why": [
+   "O Trusted Advisor aponta volumes subutilizados. Snapshots antigos pedem Config, script ou o Data Lifecycle Manager."
+  ],
+  "simulado": true
+ },
+ "13-20": {
+  "q": "Uma aplicação web tem picos imprevisíveis de até 10 vezes. A empresa quer custo mínimo sem perder desempenho. Que arquitetura usar?",
+  "options": {
+   "A": "Número fixo de instâncias On-Demand",
+   "B": "Auto Scaling com target tracking e Spot Instances",
+   "C": "Reserved Instances grandes",
+   "D": "Escala manual com alarmes"
+  },
+  "why": [
+   "Entre as opções, é a única que cresce e encolhe sozinha.",
+   "Misture On-Demand e Spot, para não depender só do Spot.",
+   "Se houver uma opção serverless, ela reage melhor a saltos instantâneos."
+  ]
+ }
+}
