@@ -10,9 +10,9 @@ Para quem vai fazer a prova SAA-C03 e prefere estudar em português. Não é pre
 
 ## Como usar
 
-**Só pelo navegador:** leia o [plano de 10 semanas](PLANO.md), abra o módulo da semana, veja um [vídeo de cada tema](VIDEOS.md) e responda às questões. A resposta fica escondida até você clicar.
+**Só pelo navegador:** leia o [plano de 10 semanas](PLANO.md), abra o módulo da semana, veja um [vídeo de cada tema](VIDEOS.md) e treine no [simulador em português](https://helio-nogueira-cardoso.github.io/AWS-Certified-Solutions-Architect-Associate-SAA-C03/). Ele funciona no celular e no computador, sem cadastro: tem diagnóstico, questões comentadas, revisão de erros, cartões e os dois simulados com cronômetro.
 
-**Pelo terminal:** o comando `saa` faz o mesmo e ainda guarda seu progresso, traz os erros de volta e aplica dois simulados. Veja [como instalar](#estudar-pelo-terminal).
+**Pelo terminal:** o comando `saa` faz o mesmo sem depender da internet e também abre a teoria e as suas anotações. Veja [como instalar](#estudar-pelo-terminal).
 
 O plano supõe de 6 a 8 horas por semana. Com menos tempo, estique as semanas e mantenha a ordem dos módulos:
 
@@ -64,7 +64,7 @@ Se aparecer "command not found", a pasta `~/.local/bin` não está no seu PATH. 
 | `saa revisar` | Cartões "se o enunciado diz, pense em" |
 | `saa simulado` | 65 questões em 130 minutos; `saa simulado 2` abre o segundo |
 
-O progresso e as anotações ficam em `~/.local/share/saa-c03`, fora do repositório. Nada é enviado para a internet. Para recomeçar do zero, apague essa pasta. Para guardar em outro lugar, defina a variável `SAA_DADOS`.
+O progresso (`progresso.json`) e as anotações ficam em `~/.local/share/saa-c03`, fora do repositório. O simulador do navegador usa o mesmo formato: em "Restaurar cópia", escolha esse arquivo; no sentido contrário, "Baixar cópia" gera um `progresso.json` para pôr nessa pasta. Nada é enviado para a internet. Para recomeçar do zero, apague essa pasta. Para guardar em outro lugar, defina a variável `SAA_DADOS`.
 
 Para atualizar o guia, rode `git pull`. Seu progresso continua.
 

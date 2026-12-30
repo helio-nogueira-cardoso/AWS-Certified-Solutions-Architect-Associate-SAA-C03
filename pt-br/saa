@@ -245,11 +245,16 @@ def treinar(e, qs, ids, titulo):
     print('\n%s: %d de %d (%d%%)' % (titulo, ac, len(ids), 100 * ac // len(ids)))
 
 
-def diagnostico(e, qs, res):
+def ids_diagnostico(qs, res):
     r = random.Random('diagnostico')
     ids = []
     for m, k in DIAGNOSTICO.items():
         ids += r.sample(sorted(i for i in qs if mod(qs[i]) == m and i not in res | FORA_DIAG and not qs[i].get('multi')), k)
+    return ids
+
+
+def diagnostico(e, qs, res):
+    ids = ids_diagnostico(qs, res)
     falta = [i for i in ids if i not in e['respostas']]
     if falta:
         print('20 questões, sem consulta. Se não souber, responda ?: chute esconde o que falta estudar.')
