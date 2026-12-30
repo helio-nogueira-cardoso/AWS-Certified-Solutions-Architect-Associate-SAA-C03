@@ -44,6 +44,7 @@ saa
 | Comando | O que faz |
 |---|---|
 | `saa` | Mostra onde você está |
+| `saa diagnostico` | 20 questões para saber por onde começar |
 | `saa videos` | Vídeos da semana |
 | `saa ler` | Teoria em português; `--en` abre a original |
 | `saa questoes` | Questões do módulo; `i` troca o idioma |

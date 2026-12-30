@@ -2,6 +2,7 @@
 """Estudo guiado para a AWS SAA-C03.
 
   saa                  onde você está e o próximo passo
+  saa diagnostico      20 questões curtas que mostram por onde começar
   saa ler [N]          abre a teoria do módulo (--en, --rapido, --diagramas)
   saa videos [N]       vídeos e curso da semana (português e inglês)
   saa questoes [N]     questões do módulo, uma por vez, sem gabarito à vista
@@ -12,7 +13,7 @@
   saa plano            abre o plano; saa anotar [N] abre suas notas
 
 Sem N, vale o módulo atual. Numa questão: letra(s) + Enter, ? se não sabe, i troca o idioma, q sai e guarda."""
-import json, os, random, re, shutil, sys, textwrap, time
+import json, os, random, re, shutil, signal, sys, textwrap, time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -28,6 +29,9 @@ NOMES = {1: 'Fundamentos', 2: 'IAM', 3: 'Computação', 4: 'Armazenamento', 5: '
 SEMANA = {1: 1, 2: 1, 6: 2, 3: 3, 4: 4, 5: 5, 8: 6, 7: 7, 9: 7, 12: 8, 10: 8, 11: 9, 13: 9, 14: 10}
 DIAS = [1, 7, 21]
 CARTOES_DIA = 20
+# quantas questões de cada módulo entram no diagnóstico
+DIAGNOSTICO = {1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 7: 2, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1}
+FORA_DIAG = {'05-22', '06-12'}  # serviço encerrado; enunciado ambíguo
 DOMINIOS = {1: 'Segurança (30%)', 2: 'Resiliência (26%)', 3: 'Desempenho (24%)', 4: 'Custos (20%)'}
 RESERVA = 65
 EN = False  # --en ou a tecla i na questão
@@ -241,6 +245,32 @@ def treinar(e, qs, ids, titulo):
     print('\n%s: %d de %d (%d%%)' % (titulo, ac, len(ids), 100 * ac // len(ids)))
 
 
+def diagnostico(e, qs, res):
+    r = random.Random('diagnostico')
+    ids = []
+    for m, k in DIAGNOSTICO.items():
+        ids += r.sample(sorted(i for i in qs if mod(qs[i]) == m and i not in res | FORA_DIAG and not qs[i].get('multi')), k)
+    falta = [i for i in ids if i not in e['respostas']]
+    if falta:
+        print('20 questões, sem consulta. Se não souber, responda ?: chute esconde o que falta estudar.')
+        treinar(e, qs, falta, 'Diagnóstico')
+    por = {}
+    for i in ids:
+        if i in e['respostas']:
+            # acerto marcado como chute fica na fila de erros e não conta como sabido
+            por.setdefault(mod(qs[i]), []).append(e['respostas'][i]['ok'] and i not in e['erros'])
+    feitas = sum(map(len, por.values()))
+    if feitas < len(ids):
+        print('Faltam %d. Rode saa diagnostico para continuar.' % (len(ids) - feitas))
+        return
+    print('\nResultado por módulo, na ordem de estudo:')
+    for m in ORDEM:
+        if m in por:
+            a, t = sum(por[m]), len(por[m])
+            print('  %02d %-24s %d de %d  %s' % (m, NOMES[m], a, t, 'leitura rápida' if a == t else 'estudar com calma'))
+    print('É uma amostra pequena: serve para dividir o tempo, não para pular módulo.')
+
+
 def simulado(e, qs, res, num=1):
     if any(s.get('num', 1) == num for s in e['simulados']):
         print('Atenção: você já viu estas 65 questões; a nota agora vale menos.')
@@ -294,6 +324,8 @@ def painel(e, qs, res):
         print('Próximo passo: saa erros')
     elif fc:
         print('Próximo passo: saa revisar')
+    elif not e['respostas']:
+        print('Próximo passo: saa diagnostico (20 questões, para saber por onde começar)')
     elif len(e['feitos']) == 14:
         feitos = {s.get('num', 1) for s in e['simulados']}
         print('Próximo passo: %s' % ('saa simulado' if 1 not in feitos else 'saa simulado 2' if 2 not in feitos else 'questões oficiais do Skill Builder e marcar a prova'))
@@ -371,6 +403,8 @@ def main():
         if not opc and pt.is_file():
             ver(pt)
         ver(pasta(n) / ('FAST-LEARN.md' if '--rapido' in opc else 'DIAGRAMS.md' if '--diagramas' in opc else 'README.md'))
+    elif cmd == 'diagnostico':
+        diagnostico(e, qs, res)
     elif cmd == 'questoes':
         ids = [i for i in qs if mod(qs[i]) == n and i not in res and i not in e['respostas']]
         treinar(e, qs, ids, NOMES[n])
@@ -410,4 +444,5 @@ def main():
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # saa ... | head sem mensagem de erro
     main()

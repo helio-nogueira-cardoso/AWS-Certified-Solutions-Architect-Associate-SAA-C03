@@ -2,6 +2,8 @@
 
 Prova: 65 questões, 130 minutos, 720 de 1.000 para passar, US$ 150. Ritmo sugerido: 6 a 8 horas por semana. Sem data marcada: a semana 1 começa quando você começar.
 
+Antes da semana 1, faça `saa diagnostico`: 20 questões que mostram em quais módulos ir mais devagar.
+
 ## Como estudar cada módulo
 
 1. `saa videos` mostra os vídeos e o curso da semana; veja um idioma por tema. Lista completa em [VIDEOS.md](VIDEOS.md).

@@ -463,7 +463,7 @@
   "why": [
    "D: certa. Os pedidos esperam na fila até o serviço voltar.",
    "A: não ajuda quando todo o serviço está fora.",
-   "B: o SNS não guarda mensagens; esgotadas as tentativas, o pedido se perde.",
+   "B: o SNS não guarda mensagens; esgotadas as tentativas, e sem uma dead-letter queue, o pedido se perde.",
    "C: só adia a falha."
   ]
  },
@@ -706,7 +706,7 @@
   "dominio": 2,
   "q": "Um processo de aprovação de crédito tem oito etapas, com condições, novas tentativas em caso de erro e uma etapa que espera a decisão de uma pessoa por até três dias. Qual serviço é o mais adequado?",
   "options": {
-   "A": "Uma função Lambda que execute as oito etapas em sequência",
+   "A": "Uma função Lambda comum que execute as oito etapas em sequência",
    "B": "AWS Step Functions com um workflow Standard",
    "C": "Oito filas SQS encadeadas com funções Lambda",
    "D": "AWS Step Functions com um workflow Express"
@@ -717,7 +717,7 @@
   "multi": false,
   "why": [
    "B: certa. Trata condições, erros e esperas longas, por até um ano.",
-   "A: a função não pode esperar dias.",
+   "A: uma execução comum dura no máximo 30 minutos; esperar dias exigiria as durable functions, com o fluxo todo escrito em código.",
    "C: funciona, mas o controle do fluxo e dos erros ficaria no seu código.",
    "D: dura no máximo cinco minutos."
   ]

@@ -179,7 +179,7 @@ Depois faça as [questões do módulo](PRACTICE-QUESTIONS.md).
 | Firehose só a partir de 60 segundos | Retirado: o mínimo depende do destino e da configuração | [Buffer do Firehose](https://docs.aws.amazon.com/firehose/latest/dev/create-configure-backup.html) |
 | Spot Blocks e "master node" no EMR | Spot Blocks não existe mais; o nome atual é **primary node** | [Nós do EMR](https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-master-core-task-nodes.html) |
 | QuickSight | Faz parte do **Amazon Quick** | [Lista da prova](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html) |
-| Preços do QuickSight | Retirados: mudam e não caem na prova | [Preços do QuickSight](https://aws.amazon.com/quicksight/pricing/) |
+| Preços do QuickSight | Retirados: mudam e não caem na prova | [Preços do QuickSight](https://aws.amazon.com/quick/quicksight/pricing/) |
 
 ---
 

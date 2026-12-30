@@ -128,6 +128,8 @@ O grupo mantém a capacidade entre o mínimo e o máximo, e repõe instâncias c
 | Resposta síncrona | Até 6 MB |
 
 > ⚠️ **15 ou 30 minutos?** O limite foi de **15 minutos** por muitos anos, e boa parte das questões e dos vídeos ainda usa esse número. A documentação consultada em 30/12/2026 diz 30. Na prova, um processamento de **horas** não cabe na Lambda em nenhum dos casos: pense em Fargate, Batch ou EC2.
+>
+> Há duas exceções novas: as *Managed Instances* chegam a 90 minutos em alguns tipos de chamada, e as *durable functions* guardam o progresso e podem durar até um ano. Para fluxos com várias etapas, a resposta clássica continua sendo o Step Functions.
 
 **Como é chamada:**
 
