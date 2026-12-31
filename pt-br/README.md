@@ -89,7 +89,7 @@ Antes de enviar, rode `python3 -m unittest discover -s pt-br/testes`. O GitHub r
 
 ## O que não foi traduzido
 
-As revisões rápidas (`exam-reviews`) e os guias resumidos (`docs`) continuam só em inglês. Os 217 diagramas originais também: no lugar deles, os módulos 01 a 13 têm 67 diagramas novos em português, escolhidos pelo que ajuda a decidir na prova.
+As revisões rápidas (`exam-reviews`) e os guias resumidos (`docs`) continuam só em inglês. Os 217 diagramas originais também: no lugar deles, os módulos 01 a 13 têm 68 diagramas novos em português, escolhidos pelo que ajuda a decidir na prova.
 
 ## Licença
 

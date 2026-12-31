@@ -9,6 +9,7 @@ Levantado em 30/12/2026, seguindo a ordem do `PLANO.md`. Os vídeos do YouTube s
 **Português**
 
 - [Regiões, zonas e VPC](https://youtu.be/mObxAsGi7VI) (Jean Diogo, 28:00, 2024)
+- [Serverless: o que é e como funciona](https://youtu.be/hf4w9WfJkDA) (Descomplicando Cloud, 6:22, 2025)
 - [IAM e Organizations, aula 1](https://youtu.be/VW2z_nXx3vI) (Adriano Torres, 52:28, 2026)
 - [Várias contas, SCP e Identity Center, aula 22](https://youtu.be/WDxSZFLoXRw) (Adriano Torres, 31:01, 2026)
 
@@ -16,6 +17,7 @@ Levantado em 30/12/2026, seguindo a ordem do `PLANO.md`. Os vídeos do YouTube s
 
 - [Regions, AZs and edge locations](https://youtu.be/0hlZvybbaGk) (Digital Cloud Training, 6:15, 2022)
 - [Shared responsibility model](https://youtu.be/iODPCcQEPto) (Digital Cloud Training, 8:53, 2020)
+- [AWS Serverless explained for beginners](https://youtu.be/BlXzlvkIWSU) (ExamPro, 23:01, 2026)
 - [IAM core concepts](https://youtu.be/_ZCTvmaPgao) (Be A Better Dev, 21:40, 2021)
 
 **Fundo, em inglês**

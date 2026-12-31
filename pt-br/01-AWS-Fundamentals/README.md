@@ -11,6 +11,8 @@ Os termos técnicos ficam em inglês, porque é assim que aparecem no console, n
 3. Quais são os seis pilares do Well-Architected e o que cada um protege?
 4. O que uma SCP faz, o que ela não faz e quem escapa dela?
 5. Organizations, Control Tower ou RAM: qual resolve cada problema?
+6. O que é serverless, e por que um serviço gerenciado nem sempre é serverless?
+7. O que é mechanical sympathy? Dê um exemplo na AWS.
 
 ## Fontes para estudar
 
@@ -19,6 +21,8 @@ Os termos técnicos ficam em inglês, porque é assim que aparecem no console, n
 | Infraestrutura global | [Digital Cloud Training, 6 min](https://youtu.be/0hlZvybbaGk) | [Jean Diogo, 28 min](https://youtu.be/mObxAsGi7VI) |
 | Responsabilidade compartilhada | [Digital Cloud Training, 9 min](https://youtu.be/iODPCcQEPto) | Seção 4 desta página |
 | Well-Architected | [Be A Better Dev, 19 min](https://youtu.be/5odtVlORq_w) | [Jean Diogo, 10 min](https://youtu.be/EtejeN2V6Eg) |
+| Serverless | [ExamPro, 23 min](https://youtu.be/BlXzlvkIWSU) | [Descomplicando Cloud, 6 min](https://youtu.be/hf4w9WfJkDA) |
+| Mechanical sympathy | [Martin Fowler, texto curto](https://martinfowler.com/bliki/MechanicalSympathy.html) | Seção 3.2 desta página |
 | Organizations e SCP | [AWS: guia das SCPs](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html) | [Adriano Torres, 31 min](https://youtu.be/WDxSZFLoXRw) |
 
 Escolha um idioma por tema. Os vídeos foram escolhidos por tema, canal e audiência; se algum divergir da documentação, vale a documentação.
@@ -124,11 +128,89 @@ São seis pilares. A sigla **CROPSS** ajuda: Cost, Reliability, Operational, Per
 | **Operational Excellence** (excelência operacional) | Consigo operar e melhorar isto? | Operações como código; mudanças pequenas e reversíveis; antecipar falhas | CloudFormation, CloudWatch, Config |
 | **Security** (segurança) | Quem acessa o quê, e fica registrado? | Identidade forte; segurança em todas as camadas; rastreabilidade | IAM, KMS, WAF, GuardDuty, CloudTrail |
 | **Reliability** (confiabilidade) | Volta sozinho depois de uma falha? | Recuperação automática; escalar na horizontal; **parar de adivinhar a capacidade** | Route 53, ELB, Auto Scaling, RDS Multi-AZ |
-| **Performance Efficiency** (eficiência de desempenho) | Uso o recurso certo para a carga? | Tornar global em minutos; usar serverless; experimentar mais | Lambda, CloudFront, ElastiCache |
+| **Performance Efficiency** (eficiência de desempenho) | Uso o recurso certo para a carga? | Tornar global em minutos; usar [serverless](#31-o-que-é-serverless); experimentar mais; [mechanical sympathy](#32-o-que-é-mechanical-sympathy) | Lambda, CloudFront, ElastiCache |
 | **Cost Optimization** (otimização de custos) | Pago só pelo que preciso? | Modelo de consumo; atribuir gastos | Cost Explorer, Budgets, Savings Plans |
 | **Sustainability** (sustentabilidade) | Gasto menos energia e recurso? | Aumentar a utilização; usar serviços gerenciados | Auto Scaling, Graviton |
 
 > 🎯 **Na prova:** Multi-AZ é **Reliability**. Read replica (réplica de leitura) é **Performance**.
+
+### 3.1 O que é serverless
+
+**Serverless** quer dizer "sem servidor", mas o servidor existe. Ele só **deixa de ser problema seu**: a AWS cria, atualiza, aumenta e diminui as máquinas. Você entrega o código ou os dados e paga pelo uso.
+
+**Uma comparação:** ter um EC2 é como ter um carro. Você cuida da manutenção e paga por ele mesmo na garagem. Serverless é como pedir um táxi: você paga a corrida, e o carro é problema do dono.
+
+**O que muda na prática:**
+
+| | EC2 (com servidor) | Lambda (serverless) |
+|---|---|---|
+| Você escolhe | Tipo, tamanho e quantidade de máquinas | Código, memória e tempo máximo |
+| Atualizar o sistema operacional | Você | AWS |
+| O acesso cresce | Você configura o Auto Scaling | Escala sozinha, até a cota da conta |
+| Ninguém está usando | A máquina ligada continua cobrando | O código parado não cobra execução |
+| Tempo de execução | Sem limite | Limitado por execução ([detalhes](../03-Compute/README.md#4-aws-lambda)) |
+
+**Um exemplo, passo a passo.** Um site cria miniaturas das fotos enviadas:
+
+1. O usuário envia uma foto ao S3.
+2. O S3 gera um **evento**: "chegou um arquivo".
+3. O evento aciona uma função Lambda, que cria a miniatura e a grava em outro bucket.
+4. A função termina, e a cobrança pela execução para.
+
+Chegaram 500 fotos juntas? A Lambda roda várias cópias da função ao mesmo tempo. Não chegou nenhuma? Nada roda. Com EC2, haveria uma máquina ligada o dia todo à espera de fotos.
+
+**Não é só a Lambda.** Há serviços serverless em cada parte de uma aplicação:
+
+| Parte | Serviços |
+|---|---|
+| Rodar código | Lambda (funções), Fargate (contêineres) |
+| Guardar dados | S3, DynamoDB, Aurora Serverless |
+| Receber pedidos | API Gateway |
+| Ligar as partes | SQS, SNS, EventBridge, Step Functions |
+| Consultar e transformar dados | Athena, Glue |
+
+**O que confunde:**
+
+- **Gerenciado não é o mesmo que serverless.** No RDS comum, a AWS atualiza o banco, mas você ainda escolhe o tamanho da instância e paga por ela ligada. É gerenciado, não serverless.
+- **Nem todo serverless custa zero parado.** O Fargate cobra enquanto o contêiner estiver rodando, e dados guardados cobram armazenamento.
+- **Ainda há trabalho seu:** código, permissões do IAM, dados e monitoramento.
+
+**Quando não usar:** processamento contínuo de horas, necessidade de controlar o sistema operacional ou uso alto e constante, em que uma instância reservada pode sair mais barata. Outro ponto é o **cold start**: a primeira chamada depois de um tempo parada pode demorar mais, porque a AWS precisa preparar o ambiente.
+
+> 🎯 **Na prova:** "sem gerenciar servidores", "menor esforço operacional" e "tráfego imprevisível" apontam para serverless. Confira se o tempo de execução cabe.
+
+### 3.2 O que é mechanical sympathy
+
+**Mechanical sympathy** ("simpatia mecânica", no sentido de sintonia com a máquina) é **entender como uma ferramenta funciona por dentro o bastante para usá-la do jeito em que ela rende mais**.
+
+A expressão vem do automobilismo e é atribuída ao piloto Jackie Stewart, três vezes campeão de Fórmula 1. A ideia: o piloto não precisa ser engenheiro, mas precisa sentir como o carro funciona. Martin Thompson levou o termo para o software.
+
+No Well-Architected, é um princípio de **Performance Efficiency**: escolher a tecnologia que melhor combina com o seu objetivo. O exemplo da AWS é olhar **como os dados são acessados** antes de escolher o banco ou o armazenamento.
+
+| Como funciona por dentro | Contra a máquina | A favor da máquina |
+|---|---|---|
+| O DynamoDB acha itens pela **chave** | Ler a tabela inteira (scan) para achar um pedido | Desenhar a chave a partir das consultas (query) |
+| Disco **HDD** lê bem em sequência e mal aos saltos | Banco com leituras aleatórias em `st1` | Banco em SSD (`gp3`, `io2`); logs em sequência no `st1` |
+| O S3 guarda **objetos inteiros** | Mudar poucos bytes de um arquivo grande a toda hora | EBS ou EFS para edição constante; S3 para gravar uma vez e ler muito |
+| O Athena cobra pelo volume **lido** | CSV gigante sem divisão | Parquet, dividido em partições por data |
+| Na Lambda, **a CPU cresce com a memória** | Deixar em 128 MB "para economizar" | Medir com mais memória |
+
+**A conta da Lambda.** A cobrança pela duração é memória × tempo. Suponha uma função que só faz cálculo e leva 10 segundos com 128 MB:
+
+- 128 MB × 10 s = 0,125 GB × 10 s = **1,25 GB-segundo**
+- 1.024 MB têm 8 vezes mais CPU. Se o tempo cair na mesma proporção: 1 GB × 1,25 s = **1,25 GB-segundo**
+
+O custo de duração é o mesmo, com resposta 8 vezes mais rápida. Quem não sabe que a CPU acompanha a memória não encontra essa saída. O ganho real varia: se a função passa o tempo esperando outro serviço, mais memória ajuda pouco. Por isso se mede.
+
+**Como aplicar:** antes de escolher um serviço, responda três perguntas.
+
+1. Como os dados são lidos e gravados: por chave, em sequência, aos saltos?
+2. Para que esse serviço foi feito, e qual é o limite dele?
+3. O que mostra um teste com a minha carga?
+
+**Serverless e mechanical sympathy se completam.** O primeiro tira de você o cuidado com a máquina; o segundo lembra que ainda é preciso saber como o serviço se comporta.
+
+> 🎯 **Na prova:** o nome quase não importa; a ideia, sim. Procure no enunciado o **padrão de acesso** ("por chave", "sequencial", "aleatório", "compartilhado") e escolha o serviço feito para ele.
 
 ---
 
@@ -288,6 +370,8 @@ Conta da aplicação: cria EC2 nessas sub-redes
 | Impedir em todas as contas | SCP |
 | Várias contas prontas, rápido | Control Tower |
 | Compartilhar sub-rede entre contas | RAM |
+| Sem gerenciar servidores, tráfego imprevisível | Serverless |
+| Escolher pelo padrão de acesso aos dados | Performance Efficiency (mechanical sympathy) |
 | Alerta de gasto | Budgets |
 | Estimar antes de criar | Pricing Calculator |
 
@@ -305,6 +389,10 @@ Depois faça as [questões do módulo](PRACTICE-QUESTIONS.md).
 - [Regions e Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)
 - [Responsabilidade compartilhada](https://aws.amazon.com/compliance/shared-responsibility-model/)
 - [Princípios do pilar Reliability](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-principles.html)
+- [Princípios do pilar Performance Efficiency](https://docs.aws.amazon.com/wellarchitected/latest/framework/perf-design-principles.html)
+- [O que é computação serverless](https://aws.amazon.com/what-is/serverless-computing/) e [como escolher um serviço serverless](https://docs.aws.amazon.com/serverless/latest/devguide/welcome.html)
+- [Mechanical sympathy, na versão de 2020 do Well-Architected](https://wa.aws.amazon.com/wellarchitected/2020-07-02T19-33-23/wat.concept.mechanical-sympathy.en.html)
+- [Memória e CPU na Lambda](https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html)
 - [Compartilhar sub-redes da VPC](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html)
 - [Free Tier](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html)
 

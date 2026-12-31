@@ -30,8 +30,11 @@ Comece todo dia por `saa erros` e `saa revisar`. O segundo mostra até 20 cartõ
 
 - Região, zona de disponibilidade e ponto de presença: para que serve cada um?
 - O que é responsabilidade da AWS e o que é sua?
+- O que é serverless? Se o servidor existe, o que deixa de ser trabalho seu?
+- O que é mechanical sympathy? Por que uma Lambda com mais memória pode custar o mesmo?
 - Quando usar função (role) em vez de usuário? O que vence: permitir ou negar?
 - **Prática (sem custo):** criar um grupo, uma política restrita a um bucket e uma função para EC2.
+- **Leitura desta semana:** seções [3.1, serverless](01-AWS-Fundamentals/README.md#31-o-que-é-serverless), e [3.2, mechanical sympathy](01-AWS-Fundamentals/README.md#32-o-que-é-mechanical-sympathy). As semanas 3 e 8 partem delas.
 - Oficial: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
 
 ## Semana 2: Redes (06)

@@ -40,6 +40,19 @@ flowchart TD
   S -->|Sim| D["Entre as que sobraram,<br/>compare o preço"]
 ```
 
+## Serverless ou servidor
+
+```mermaid
+flowchart TD
+  I(["Preciso rodar um código"]) --> O{"Precisa controlar o<br/>sistema operacional?"}
+  O -->|Sim| E["EC2"]
+  O -->|Não| T{"Tarefa curta,<br/>acionada por evento?"}
+  T -->|Sim| L["Lambda<br/>serverless, por execução"]
+  T -->|Não| C{"Roda em contêiner e<br/>você não quer servidores?"}
+  C -->|Sim| F["Fargate<br/>serverless, por tempo ligado"]
+  C -->|Não| E
+```
+
 ## Quem cuida de quê
 
 Quanto mais gerenciado o serviço, menos sobra para você. Dados e acessos são sempre seus.

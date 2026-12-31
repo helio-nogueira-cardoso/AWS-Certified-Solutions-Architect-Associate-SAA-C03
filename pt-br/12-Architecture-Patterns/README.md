@@ -50,6 +50,8 @@ RDS Multi-AZ ou Aurora           sub-redes privadas
 
 ## 2. Serverless
 
+Se o conceito ainda não está claro, leia antes [o que é serverless](../01-AWS-Fundamentals/README.md#31-o-que-é-serverless), no módulo 01.
+
 ```
 Usuário -> CloudFront -> S3 (site)
         -> API Gateway -> Lambda -> DynamoDB
